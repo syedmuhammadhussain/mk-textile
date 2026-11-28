@@ -143,11 +143,22 @@ html.leaving #veil{transform:none;border-radius:0}
         </section>
       </div>
       <aside class="detail-aside">
-        <div class="aside-card">
-          <h2>Portal Access</h2>
-          <p>The Client Portal is being prepared. Login details will be sent to each client once it opens. For a report you need now, contact us.</p>
-          <a class="btn btn--primary btn--block" href="contact.html#enquiry">Contact Us <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          <a class="btn btn--outline btn--block" href="https://wa.me/923202308768" data-whatsapp>Chat on WhatsApp</a>
+        <div class="aside-card login-card">
+          <h2>Sign In</h2>
+          <p>Use the email address and password sent to you by MK Textile Service.</p>
+          <form class="login-form" method="POST" action="http://localhost:5173/login">
+            <div class="field">
+              <label for="login-email">Email Address</label>
+              <input id="login-email" name="email" type="email" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn--primary btn--block" type="submit">Sign In <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+          </form>
+          <p class="login-links"><a href="http://localhost:5173/forgot-password">Forgot your password?</a></p>
+          <p class="login-help">Need access or a report now? <a href="https://wa.me/923202308768" data-whatsapp>Chat on WhatsApp</a></p>
         </div>
       </aside>
     </div>

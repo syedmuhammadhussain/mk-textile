@@ -15,6 +15,9 @@ const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
 const PHONE = '+923202308768'; // WhatsApp
 const PHONE_DISPLAY = '+92 320 2308768';
+// Client Portal address (separate app, ../mk-portal). The Client Login form posts
+// here. Local testing uses the dev server; set the staging or live portal URL before publishing.
+const PORTAL_URL = 'http://localhost:5173'; // no trailing slash
 // Enquiry form delivery: FormSubmit emails each submission (with any attached
 // file) to this address. The first submission sends a one-time activation
 // email to the inbox; enquiries arrive once that link has been clicked.
@@ -89,7 +92,7 @@ const RATE_NOTE = `${KARACHI_NOTE} Final quotations depend on the agreed service
 
 // Product coverage: shown inside the relevant services, not offered as separate services.
 const GARMENT_PRODUCTS = ['Apparel and garments', 'Denim', 'Woven garments', 'Knitwear', 'Sportswear', 'Socks and hosiery', 'Children&rsquo;s wear'];
-const HOME_PRODUCTS = ['Towels', 'Bathrobes', 'Bedding', 'Pillowcases', 'Duvet covers', 'Quilts', 'Curtains', 'Kitchen textiles'];
+const HOME_PRODUCTS = ['Towels', 'Bathrobes', 'Bedding', 'Pillowcases', 'Duvet covers', 'Quilts', 'Kitchen textiles'];
 const PRODUCTS = [...GARMENT_PRODUCTS, ...HOME_PRODUCTS];
 
 const MONITORING = [
@@ -531,7 +534,7 @@ const ARTICLES = [
   {
     file: 'guide-home-textile-inspection.html', cat: 'Home Textiles', related: svcBy('final-inspection'),
     title: 'Home Textile Quality Inspection',
-    desc: 'What is checked when home textiles such as towels, bathrobes, bedding, quilts, curtains and kitchen textiles are inspected.',
+    desc: 'What is checked when home textiles such as towels, bathrobes, bedding, quilts and kitchen textiles are inspected.',
     intro: 'Home textiles are judged on appearance, size, weight and how they are finished and packed. Each product type has its own checklist.',
     parts: [
       ['Products covered', HOME_PRODUCTS],
@@ -566,10 +569,10 @@ const ARTICLES = [
   {
     file: 'guide-factory-assessment.html', cat: 'Factory Assessment', related: FACTORY,
     title: 'Factory Assessment and Quality Management',
-    desc: 'What a factory assessment reviews, from capability and machinery to quality controls, CAPA and production readiness, and how the assessment is carried out.',
+    desc: 'What a factory assessment reviews, from capability and machinery to quality controls and production readiness, and how the assessment is carried out.',
     intro: 'A factory assessment gives a buyer a structured view of a manufacturer before or during a business relationship.',
     parts: [
-      ['What is reviewed', ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'CAPA', 'Production readiness']],
+      ['What is reviewed', ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'Production readiness']],
       ['How it works', ['Define the scope with the client.', 'Visit the factory and review facilities, processes and records.', 'Report findings, gaps, risks and recommendations.']],
     ],
     close: 'A factory assessment is an independent evaluation against an agreed scope. It is not a certification, and no formal certificate is issued.',
@@ -622,13 +625,14 @@ const productCoverage = (cls = 'section') => `<section class="${cls}">
   </section>`;
 
 /* ================= HOME ================= */
-const tickerItems = ['Apparel', 'Denim', 'Woven Garments', 'Knitwear', 'Sportswear', 'Socks &amp; Hosiery', 'Children&rsquo;s Wear', 'Towels', 'Bathrobes', 'Bedding', 'Quilts', 'Curtains', 'Kitchen Textiles'];
+const tickerItems = ['Apparel', 'Denim', 'Woven Garments', 'Knitwear', 'Sportswear', 'Socks &amp; Hosiery', 'Children&rsquo;s Wear', 'Towels', 'Bathrobes', 'Bedding', 'Quilts', 'Kitchen Textiles'];
 const tickerList = (hidden) => `<ul${hidden ? ' aria-hidden="true"' : ''}>${tickerItems.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 const guide = (file) => ARTICLES.find((a) => a.file === file);
+// Home hero list, in the order and wording the client asked for (28 Nov 2026).
 const HIGHLIGHTS = [
-  ['clipboard', 'Six Inspection Services', 'From sample picking and production monitoring to final inspection, defect sorting and container checks.'],
+  ['clipboard', 'Inspection Services', 'From sample picking, production monitoring and inline to final inspection, defect sorting and container checks.'],
+  ['shirt', 'Garments and Home Textiles', 'Apparel, denim, knitwear, sportswear, socks, towels, bedding and more.'],
   ['factory', 'Factory Assessment', 'Independent review of factory capability, quality controls and production readiness.'],
-  ['shirt', 'Garments and Home Textiles', 'Apparel, denim, knitwear, sportswear, socks, towels, bedding, curtains and more.'],
   ['report', 'Client Portal', 'Your published inspection reports, secure and in one place.'],
 ];
 const articleCard = (a, d = 0) => `<a class="card topic reveal"${d ? ` style="--d:${d}ms"` : ''} href="${a.file}"><span class="tag">${a.cat}</span><h3>${a.title}</h3><p>${a.desc}</p><span class="link-arrow">Read guide ${arrow}</span></a>`;
@@ -722,7 +726,7 @@ page({
         <div>
           <p class="eyebrow">Separate Service</p>
           <h2>Factory Assessment</h2>
-          <p>An independent assessment of a manufacturer&rsquo;s profile, infrastructure, production capability, quality controls, documentation, CAPA and production readiness. It is not a certification.</p>
+          <p>An independent assessment of a manufacturer&rsquo;s profile, infrastructure, production capability, quality controls, documentation and production readiness. It is not a certification.</p>
           <div class="btn-row">
             <a class="btn btn--primary" href="factory-assessment.html">View Factory Assessment ${arrow}</a>
             <a class="btn btn--outline" href="${enquiry('factory-assessment')}">Request a Quotation</a>
@@ -937,12 +941,12 @@ servicePage({
   svc: FACTORY,
   parent: false,
   title: 'Factory Assessment in Pakistan | Independent Manufacturer Assessment | MK Textile Service',
-  description: 'Independent factory assessment in Pakistan: factory profile, infrastructure, production capability, machinery, manufacturing processes, quality controls, documentation, defect management, CAPA and production readiness. US$300 per man-day. Not a certification.',
+  description: 'Independent factory assessment in Pakistan: factory profile, infrastructure, production capability, machinery, manufacturing processes, quality controls, documentation, defect management and production readiness. US$300 per man-day. Not a certification.',
   eyebrow: 'Factory Assessment',
   intro: 'An independent assessment of a manufacturer covering its profile, infrastructure, production capability, quality controls and readiness to meet buyer requirements. It is not a certification.',
   when: ['Selecting a new supplier.', 'Before placing a large or first order.', 'Reviewing an existing supplier.'],
-  scope: ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'CAPA', 'Production readiness'],
-  checkpoints: ['Capacity and production lines', 'Machinery condition and maintenance', 'Process flow and workmanship controls', 'Incoming material checks', 'In-process and final quality checks', 'Records and documentation', 'Defect handling and CAPA', 'Readiness for the planned order'],
+  scope: ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'Production readiness'],
+  checkpoints: ['Capacity and production lines', 'Machinery condition and maintenance', 'Process flow and workmanship controls', 'Incoming material checks', 'In-process and final quality checks', 'Records and documentation', 'Readiness for the planned order'],
   procedure: [['Enquiry', 'You send the factory details and what you need assessed.'], ['Confirm scope', 'The assessment scope and criteria are agreed.'], ['Schedule', 'The factory location and visit date are confirmed.'], ['Factory visit', 'Facilities, processes and records are reviewed on site.'], ['Observations', 'Observations are recorded with photographs.'], ['Report', 'The assessment report is shared privately with you.']],
   deliverables: ['Assessment report with observations', 'Strengths, gaps and risks', 'Photographs', 'Report shared privately'],
   extra: [`<section class="reveal">
@@ -1016,11 +1020,22 @@ page({
         </section>
       </div>
       <aside class="detail-aside">
-        <div class="aside-card">
-          <h2>Portal access</h2>
-          <p>The Client Portal is being prepared. Login details will be sent to each client once it opens. For a report you need now, contact us.</p>
-          <a class="btn btn--primary btn--block" href="${enquiry()}">Contact Us ${arrow}</a>
-          <a class="btn btn--outline btn--block" href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a>
+        <div class="aside-card login-card">
+          <h2>Sign In</h2>
+          <p>Use the email address and password sent to you by MK Textile Service.</p>
+          <form class="login-form" method="POST" action="${PORTAL_URL}/login">
+            <div class="field">
+              <label for="login-email">Email Address</label>
+              <input id="login-email" name="email" type="email" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn--primary btn--block" type="submit">Sign In ${arrow}</button>
+          </form>
+          <p class="login-links"><a href="${PORTAL_URL}/forgot-password">Forgot your password?</a></p>
+          <p class="login-help">Need access or a report now? <a href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a></p>
         </div>
       </aside>
     </div>
