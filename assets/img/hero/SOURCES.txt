@@ -1,7 +1,6 @@
 Photos from Unsplash (free Unsplash License: free for commercial use, no attribution required).
 folded-fabric        https://unsplash.com/photos/a-bunch-of-folded-cloths-are-stacked-on-top-of-each-other-memVwP598cA
 garment-rack         images.unsplash.com/photo-1489987707025-afc232f7ea0f (clothes on a rack)
-fabric-rolls         https://unsplash.com/photos/stacks-of-colorful-patterned-fabric-rolls-on-shelves-mAktH366U_k
 bed-linen            images.unsplash.com/photo-1617325247661-675ab4b64ae2 (bed linen)
 container-ship       images.unsplash.com/photo-1605745341112-85968b19335b (container ship)
 factory              images.unsplash.com/photo-1610891015188-5369212db097 (industrial textile factory)

@@ -13,8 +13,8 @@ const OUT = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://mktextileservice.com'; // no trailing slash
 const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
-const PHONE = '+923212308070'; // calls and WhatsApp
-const PHONE_DISPLAY = '+92 321 2308070';
+const PHONE = '+923202308768'; // WhatsApp
+const PHONE_DISPLAY = '+92 320 2308768';
 // Enquiry form delivery: FormSubmit emails each submission (with any attached
 // file) to this address. The first submission sends a one-time activation
 // email to the inbox; enquiries arrive once that link has been clicked.
@@ -49,6 +49,13 @@ const ICONS = {
   tag: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  scissors: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  bell: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+  route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
 };
 const icon = (name, cls = '') =>
@@ -62,55 +69,46 @@ const emblemFull = `<img class="brand-logo" src="assets/img/logo-header.png" wid
 const emblemLight = `<img class="brand-mark brand-mark--on-dark" src="assets/img/logo-mark-light.png" width="439" height="192" alt="" loading="lazy"><img class="brand-mark brand-mark--on-light" src="assets/img/logo-mark.png" width="439" height="192" alt="" loading="lazy">`;
 
 /* ---------- shared data ---------- */
-// Estimated standard fees (USD per man-day). Estimates only, not fixed quotes.
+// The six inspection services and the separate Factory Assessment, with the
+// agreed standard rates (USD). Names here are used everywhere: pages, menus,
+// footer, enquiry form and structured data.
 const SERVICES = [
-  { key: 'garment', file: 'garment-inspection.html', icon: 'shirt', name: 'Garment Inspection', short: 'Apparel, denim, knitwear, sportswear, socks &amp; hosiery.', rate: 200 },
-  { key: 'fabric', file: 'fabric-material-inspection.html', icon: 'layers', name: 'Fabric &amp; Material Inspection', short: 'Fabric rolls, GSM, width, shade and shrinkage.', rate: 200 },
-  { key: 'home-textile', file: 'home-textile-inspection.html', icon: 'bed', name: 'Home Textile Inspection', short: 'Towels, bedding, quilts and kitchen textiles.', rate: 200 },
-  { key: 'container', file: 'container-loading-unloading-inspection.html', icon: 'truck', name: 'Container Loading &amp; Unloading Inspection', short: 'Container condition, loading and unloading checks, cartons and seals.', rate: 200 },
+  { key: 'sample-picking', file: 'sample-picking.html', icon: 'box', name: 'Sample Picking', short: 'Random selection of samples from production or available stock.', rate: 100, fixed: true },
+  { key: 'production-monitoring', file: 'production-monitoring.html', icon: 'activity', name: 'Production Monitoring', short: 'Agreed visits following progress, quality and corrective actions.', rate: 200 },
+  { key: 'final-inspection', file: 'final-inspection.html', icon: 'clipboard', name: 'Final Inspection', short: 'Completed goods checked against the agreed AQL before shipment.', rate: 200 },
+  { key: 'during-production', file: 'during-production-inspection.html', icon: 'scissors', name: 'During Production Inspection', short: 'Work in progress checked to catch recurring defects early.', rate: 200 },
+  { key: 'defect-sorting', file: '100-percent-inspection-defect-sorting.html', icon: 'listChecks', name: '100% Inspection &amp; Defect Sorting', short: 'Every piece inspected, defects segregated, sorted and counted.', rate: 200 },
+  { key: 'container', file: 'container-loading-unloading-inspection.html', icon: 'truck', name: 'Container Loading &amp; Unloading Inspection', short: 'Container, cartons, quantities and handling at loading and unloading.', rate: 200 },
 ];
-const FACTORY = { key: 'factory-assessment', file: 'factory-assessment.html', icon: 'factory', name: 'Factory Assessment &amp; Quality Audit', short: 'Capability, quality management and production readiness.', rate: 300 };
+const FACTORY = { key: 'factory-assessment', file: 'factory-assessment.html', icon: 'factory', name: 'Factory Assessment', short: 'Independent review of capability, quality controls and readiness.', rate: 300 };
 const ALL = [...SERVICES, FACTORY];
+const svcBy = (key) => ALL.find((s) => s.key === key);
 
-const KARACHI_NOTE = 'Standard rates apply to inspections conducted within Karachi city. For cities apart from Karachi charges may vary.';
-const RATE_NOTE = `${KARACHI_NOTE} Final quotation depends on inspection scope, location, duration and required manpower.`;
+const KARACHI_NOTE = 'Standard rates apply to services conducted within Karachi. For cities apart from Karachi, charges may vary.';
+const RATE_NOTE = `${KARACHI_NOTE} Final quotations depend on the agreed service scope, location, duration and manpower requirements.`;
 
-const REPORTS = [
-  ['initial-production', 'Initial Production Report', 'First production output and process setup'],
-  ['during-production', 'During Production Report', 'Bulk production quality and defects'],
-  ['final-random', 'Final Random Inspection Report', 'Completed goods against agreed criteria'],
-  ['production-monitoring', 'Production Monitoring Report', 'Quality trends and corrective actions'],
-  ['fabric', 'Fabric Inspection Report', 'Roll-wise findings and defect records'],
-  ['home-textile', 'Home Textile Inspection Report', 'Product-wise findings and measurements'],
-  ['container', 'Container Loading &amp; Unloading Inspection Report', 'Container condition, cartons and seals'],
-  ['factory-assessment', 'Factory Assessment / Quality Audit Report', 'Capability, quality systems and CAPA'],
-];
+// Product coverage: shown inside the relevant services, not offered as separate services.
+const GARMENT_PRODUCTS = ['Apparel and garments', 'Denim', 'Woven garments', 'Knitwear', 'Sportswear', 'Socks and hosiery', 'Children&rsquo;s wear'];
+const HOME_PRODUCTS = ['Towels', 'Bathrobes', 'Bedding', 'Pillowcases', 'Duvet covers', 'Quilts', 'Curtains', 'Kitchen textiles'];
+const PRODUCTS = [...GARMENT_PRODUCTS, ...HOME_PRODUCTS];
 
-// The four garment inspection categories, in the approved order.
-const STAGES = [
-  ['Initial Production', 'Check initial production output, workmanship, measurements and process setup.'],
-  ['During Production', 'Check bulk production quality, defects, measurements and corrective actions.'],
-  ['Final Random Inspection', 'Evaluate a selected sample of completed goods against agreed inspection criteria.'],
-  ['Production Monitoring', 'Continuous or scheduled monitoring of workmanship, quality and production progress throughout manufacturing.'],
-];
 const MONITORING = [
-  'Monitor production quality at different manufacturing stages.',
-  'Check workmanship, stitching, construction and measurements.',
-  'Identify recurring defects and quality trends.',
-  'Review production output and quality performance.',
-  'Monitor corrective actions taken by the factory.',
-  'Highlight quality risks and production issues.',
-  'Provide inspection findings, photographs and monitoring reports.',
+  'Production progress against the agreed plan.',
+  'Workmanship, stitching, construction and measurements.',
+  'Quality performance and recurring defects.',
+  'Corrective actions taken by the factory.',
+  'Delivery progress against the agreed schedule.',
+  'Findings, photographs and a report after each visit.',
 ];
 
-const enquiry = (service, reports) =>
-  `contact.html?service=${service}${reports ? '&amp;reports=' + reports : ''}#enquiry`;
+// Enquiry form: ?service=<key> preselects the service.
+const enquiry = (service) => `contact.html${service ? `?service=${service}` : ''}#enquiry`;
 const strip = (s) => s.replace(/&amp;/g, '&').replace(/&rsquo;/g, '’').replace(/&middot;/g, '·');
 
 /* ---------- layout ---------- */
 // Language menu. Pages are written in English; other languages are machine
 // translated in the browser (Google Translate), switched from the header.
-const LANGS = [['en', 'English', 'EN'], ['de', 'German', 'DE'], ['fr', 'French', 'FR'], ['zh-CN', 'Chinese', 'CN'], ['es', 'Spanish', 'ES'], ['nl', 'Nederlands', 'NL'], ['fi', 'Suomi', 'FI'], ['tr', 'Türkçe', 'TR'], ['el', 'Ελληνικά', 'GR'], ['ro', 'Română', 'RO']];
+const LANGS = [['en', 'English', 'EN'], ['es', 'Spanish', 'ES'], ['it', 'Italian', 'IT'], ['fr', 'French', 'FR'], ['de', 'German', 'DE'], ['ar', 'Arabic', 'AR'], ['zh-CN', 'Simplified Chinese', 'CN']];
 const langSwitch = `<details class="lang notranslate" translate="no">
         <summary aria-label="Choose language">${icon('globe')}<span data-lang-current>EN</span>${icon('chevron')}</summary>
         <ul class="lang-menu">${LANGS.map(([code, name, short]) => `<li><button type="button" data-lang="${code}" data-short="${short}" lang="${code}"><span class="lang-code">${short}</span><span class="lang-name">${name}</span>${icon('check', 'lang-tick')}</button></li>`).join('')}</ul>
@@ -120,14 +118,15 @@ const NAV = [
   ['about.html', 'About Us'],
   ['inspection-services.html', 'Inspection Services'],
   ['factory-assessment.html', 'Factory Assessment'],
-  ['sample-reports.html', 'Sample Reports'],
+  ['how-it-works.html', 'How It Works'],
   ['knowledge-centre.html', 'Knowledge Centre'],
-  ['contact.html', 'Contact Us'],
+  ['contact.html', 'Get in Touch'],
+  ['client-login.html', 'Client Login'],
 ];
 
 function header(active, section) {
   const subLink = (s) => `<li><a href="${s.file}"${s.file === active ? ' aria-current="page"' : ''}>${icon(s.icon)}<span><strong>${s.name}</strong><small>${s.short}</small></span></a></li>`;
-  const items = NAV.filter(([href]) => href !== 'contact.html').map(([href, label]) => {
+  const items = NAV.filter(([href]) => href !== 'contact.html' && href !== 'client-login.html').map(([href, label]) => {
     const current = href === active ? ' aria-current="page"' : '';
     const inSection = href === section ? ' class="is-active"' : '';
     if (href !== 'inspection-services.html') return `<li${inSection}><a href="${href}"${current}>${label}</a></li>`;
@@ -136,7 +135,7 @@ function header(active, section) {
           <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show inspection services">${icon('chevron')}</button>
           <ul class="sub">
             ${SERVICES.map(subLink).join('\n            ')}
-            <li><a class="sub-all" href="inspection-services.html">All services and estimated rates ${arrow}</a></li>
+            <li><a class="sub-all" href="inspection-services.html">All services and standard rates ${arrow}</a></li>
           </ul>
         </li>`;
   }).join('\n        ');
@@ -154,6 +153,7 @@ function header(active, section) {
         ${items}
       </ul>
       <a class="btn btn--primary nav-cta" href="contact.html#enquiry"${active === 'contact.html' ? ' aria-current="page"' : ''}>Get in Touch</a>
+      <a class="btn btn--outline nav-login" href="client-login.html"${active === 'client-login.html' ? ' aria-current="page"' : ''}>${icon('user')}Client Login</a>
       ${langSwitch}
     </nav>
   </div>
@@ -185,9 +185,7 @@ const footer = `<footer class="site-footer">
       <h2>Contact</h2>
       <ul>
         <li><a href="mailto:${EMAIL}">${icon('mail')}<span translate="no">${EMAIL}</span></a></li>
-        <li><a href="tel:${PHONE}">${icon('phone')}<span translate="no">${PHONE_DISPLAY}</span></a></li>
-        <li><a href="${WA_URL}" data-whatsapp>${icon('chat')}WhatsApp</a></li>
-        <li><a href="sample-reports.html">${icon('report')}Request Sample Reports</a></li>
+        <li><a href="${WA_URL}" data-whatsapp>${icon('chat')}<span translate="no">WhatsApp ${PHONE_DISPLAY}</span></a></li>
         <li><span class="footer-line">${icon('pin')}Based in Karachi, Pakistan</span></li>
       </ul>
     </div>
@@ -283,27 +281,28 @@ const TOTOP = `<button class="totop" type="button" aria-label="Back to top"><svg
 
 /* Watermark photos behind each hero (Unsplash, see assets/img/hero/SOURCES.txt).
    Several photos crossfade; one sits still. Legal and thank-you pages have none. */
-const GARMENT_PHOTO = ['garment-rack'], FABRIC_PHOTO = ['fabric-rolls'], HOME_PHOTO = ['bed-linen'];
+const GARMENT_PHOTO = ['garment-rack'], HOME_PHOTO = ['bed-linen'];
 const HERO_PHOTOS = {
-  'index.html': ['folded-fabric', 'garment-rack', 'fabric-rolls', 'bed-linen'],
-  'inspection-services.html': ['garment-rack', 'fabric-rolls', 'bed-linen', 'container-ship'],
-  'garment-inspection.html': GARMENT_PHOTO,
-  'fabric-material-inspection.html': FABRIC_PHOTO,
-  'home-textile-inspection.html': HOME_PHOTO,
+  'index.html': ['folded-fabric', 'garment-rack', 'bed-linen', 'container-ship'],
+  'inspection-services.html': ['garment-rack', 'folded-fabric', 'bed-linen', 'container-ship'],
+  'sample-picking.html': ['folded-fabric'],
+  'production-monitoring.html': ['factory'],
+  'final-inspection.html': GARMENT_PHOTO,
+  'during-production-inspection.html': ['thread-spools'],
+  '100-percent-inspection-defect-sorting.html': ['measuring-tape'],
   'container-loading-unloading-inspection.html': ['container-ship'],
   'factory-assessment.html': ['factory'],
+  'how-it-works.html': ['measuring-tape'],
+  'client-login.html': ['folded-fabric'],
   'about.html': ['thread-spools'],
-  'sample-reports.html': ['folded-fabric'],
   'knowledge-centre.html': ['measuring-tape'],
   'contact.html': ['thread-spools'],
   'guide-aql-garment-inspection.html': ['measuring-tape'],
   'guide-common-garment-defects.html': GARMENT_PHOTO,
+  'guide-inspection-services-explained.html': GARMENT_PHOTO,
   'guide-production-monitoring.html': ['factory'],
-  'guide-garment-inspection-categories.html': GARMENT_PHOTO,
+  'guide-defect-sorting.html': ['folded-fabric'],
   'guide-socks-hosiery-inspection.html': ['thread-spools'],
-  'guide-four-point-fabric-inspection.html': FABRIC_PHOTO,
-  'guide-fabric-gsm-and-width.html': ['measuring-tape'],
-  'guide-fabric-shade-variation.html': ['folded-fabric'],
   'guide-home-textile-inspection.html': HOME_PHOTO,
   'guide-container-loading-unloading.html': ['container-ship'],
   'guide-factory-assessment.html': ['factory'],
@@ -405,7 +404,7 @@ const ctaBand = (h2, p, buttons) => `<section class="section section--tight">
     </div>
   </section>`;
 
-const price = (s) => `US$${s.rate} <small>/ Man-Day</small>`;
+const price = (s) => `US$${s.rate} <small>${s.fixed ? '/ Fixed Fee' : '/ Man-Day'}</small>`;
 
 const serviceLd = (name, description) => ({
   '@context': 'https://schema.org',
@@ -424,7 +423,10 @@ const otherServices = (currentKey) => `<div class="aside-links">
           </ul>
         </div>`;
 
-function servicePage({ svc, title, description, intro, eyebrow, requestLabel, sampleLabel, sampleReports, sections, parent = true }) {
+function servicePage({ svc, title, description, intro, eyebrow, when, scope, products, checkpoints, procedure, deliverables, extra = [], parent = true }) {
+  const steps = (items) => `<ol class="steps steps--3">
+            ${items.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('\n            ')}
+          </ol>`;
   page({
     file: svc.file,
     section: parent ? 'inspection-services.html' : svc.file,
@@ -441,15 +443,20 @@ function servicePage({ svc, title, description, intro, eyebrow, requestLabel, sa
   <section class="section">
     <div class="container detail">
       <div class="detail-main">
-        ${sections.join('\n        ')}
+        ${block('When it is required', list(when, 'checks'))}
+        ${block('Inspection scope', list(scope, 'checks checks--2'))}
+        ${products ? block('Product coverage', list(products, 'chips')) : ''}
+        ${block('Key checkpoints', list(checkpoints, 'checks checks--2'))}
+        ${block('Procedure', steps(procedure))}
+        ${block('Reporting and deliverables', list(deliverables, 'checks'))}
+        ${extra.join('\n        ')}
       </div>
       <aside class="detail-aside">
         <div class="aside-card">
-          <p class="rate-label">Estimated standard fee</p>
+          <p class="rate-label">Standard rate</p>
           <p class="rate">${price(svc)}</p>
-          <p>${KARACHI_NOTE} <a href="inspection-services.html#rates">Rate details</a></p>
-          <a class="btn btn--primary btn--block" href="${enquiry(svc.key)}">${requestLabel} ${arrow}</a>
-          <a class="btn btn--outline btn--block" href="${enquiry('sample-report', sampleReports)}">${icon('report')}${sampleLabel}</a>
+          <p>${KARACHI_NOTE} <a href="inspection-services.html#rates">All rates</a></p>
+          <a class="btn btn--primary btn--block" href="${enquiry(svc.key)}">Request a Quotation ${arrow}</a>
         </div>
         ${otherServices(svc.key)}
       </aside>
@@ -458,10 +465,10 @@ function servicePage({ svc, title, description, intro, eyebrow, requestLabel, sa
   });
 }
 
-/* ---------- Knowledge Centre articles (initial drafts; review before publication) ---------- */
+/* ---------- Knowledge Centre articles ---------- */
 const ARTICLES = [
   {
-    file: 'guide-aql-garment-inspection.html', cat: 'Garments', related: SERVICES[0],
+    file: 'guide-aql-garment-inspection.html', cat: 'Sampling &amp; AQL', related: svcBy('final-inspection'),
     title: 'Understanding AQL in Garment Inspection',
     desc: 'How acceptance sampling works in garment inspection: lot, sample size, sampling plan, acceptance criteria and defect classification.',
     intro: 'Acceptance sampling lets a buyer judge a production lot by inspecting an agreed sample instead of every piece. AQL is the part of that agreement which sets how many defects are acceptable in the sample.',
@@ -473,7 +480,7 @@ const ARTICLES = [
     close: 'Agree the standard, the inspection level and the acceptance limits with your inspection provider before the inspection. ISO 2859-1 is commonly used for acceptance sampling; confirm the edition that applies to your order.',
   },
   {
-    file: 'guide-common-garment-defects.html', cat: 'Garments', related: SERVICES[0],
+    file: 'guide-common-garment-defects.html', cat: 'Garments', related: svcBy('final-inspection'),
     title: 'Common Garment Defects and Quality Inspection',
     desc: 'The garment defects most often recorded during inspection, from stitching and fabric faults to measurements, printing, labels and finishing.',
     intro: 'Most garment defects fall into a small number of groups. Knowing them helps a buyer write clearer requirements and read an inspection report faster.',
@@ -485,73 +492,56 @@ const ARTICLES = [
     close: 'Whether a defect is acceptable depends on the buyer&rsquo;s requirements. Each finding is evaluated against the agreed specification and defect classification.',
   },
   {
-    file: 'guide-production-monitoring.html', cat: 'Garments', related: SERVICES[0],
+    file: 'guide-inspection-services-explained.html', cat: 'Garments', related: svcBy('final-inspection'),
+    title: 'Inspection Services Explained',
+    desc: 'The six inspection services and when each is used: Sample Picking, Production Monitoring, During Production Inspection, Final Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading.',
+    intro: 'Inspection can be arranged at different points of an order. Each service answers a different question about the goods.',
+    parts: [['The six services', [
+      '<strong>Sample Picking:</strong> samples are selected at random from production or available stock, identified, counted and recorded.',
+      '<strong>Production Monitoring:</strong> agreed visits follow production progress, quality performance, recurring defects and corrective actions until delivery.',
+      '<strong>During Production Inspection:</strong> a single inspection of work in progress to find recurring defects early.',
+      '<strong>Final Inspection:</strong> completed and packed goods are inspected against the agreed specifications and AQL.',
+      '<strong>100% Inspection &amp; Defect Sorting:</strong> every piece within the agreed scope is inspected, and defective pieces are separated and counted.',
+      '<strong>Container Loading &amp; Unloading Inspection:</strong> the container, cartons, quantities and handling are recorded at loading and at unloading.',
+    ]]],
+    close: 'An order can use one service or several. The scope, sampling plan and acceptance criteria are agreed with the client for each inspection.',
+  },
+  {
+    file: 'guide-production-monitoring.html', cat: 'Garments', related: svcBy('production-monitoring'),
     title: 'Production Monitoring in Garment Manufacturing',
-    desc: 'How scheduled or continuous production monitoring follows workmanship, production progress, recurring defects and corrective actions during garment manufacturing.',
-    intro: 'Production Monitoring involves continuous or scheduled monitoring of garment production to evaluate workmanship, product quality, production progress and compliance with approved specifications throughout the manufacturing process.',
+    desc: 'How scheduled production monitoring follows progress, workmanship, recurring defects, corrective actions and delivery during manufacturing.',
+    intro: 'Production Monitoring follows an order through agreed visits during manufacturing, so quality problems and delays are seen while there is still time to correct them.',
     parts: [
       ['What is monitored', MONITORING],
       ['Why it helps', ['Quality problems are identified early.', 'Corrective action can be taken while production is still running.', 'The risk of defects continuing through bulk production is reduced.']],
-      ['How it is arranged', ['Scheduled visits or ongoing follow-up during the production period.', 'Frequency and checkpoints follow the agreed scope.', 'Findings are reported with photographs after each visit.']],
+      ['How it differs from a During Production Inspection', ['Production Monitoring covers the order over several visits.', 'A During Production Inspection is a single inspection of work in progress at one point in production.']],
     ],
-    close: 'Production Monitoring complements, and does not replace, a Final Random Inspection of the finished goods.',
+    close: 'Production Monitoring complements, and does not replace, a Final Inspection of the finished goods.',
   },
   {
-    file: 'guide-garment-inspection-categories.html', cat: 'Garments', related: SERVICES[0],
-    title: 'Garment Inspection Categories Explained',
-    desc: 'The four garment inspection categories: Initial Production, During Production, Final Random Inspection and Production Monitoring.',
-    intro: 'Garment inspection can be arranged at different points of an order. Each category answers a different question about the goods.',
-    parts: [['The four categories', STAGES.map(([name, text]) => `<strong>${name}:</strong> ${text}`)]],
-    close: 'An order can use one category or several. The scope, sampling plan and acceptance criteria are agreed with the client for each inspection.',
-  },
-  {
-    file: 'guide-four-point-fabric-inspection.html', cat: 'Fabrics', related: SERVICES[1],
-    title: 'Four-Point Fabric Inspection System Explained',
-    desc: 'How the Four-Point system is used for visual fabric roll inspection, which defects are recorded and what else is checked on each roll.',
-    intro: 'The Four-Point system is a widely used method for visual inspection of fabric rolls. Defects found along the roll are given penalty points, and the total is compared with the agreed acceptance level.',
+    file: 'guide-defect-sorting.html', cat: 'Garments', related: svcBy('defect-sorting'),
+    title: '100% Inspection and Defect Sorting',
+    desc: 'When a full piece-by-piece inspection is used, how defective pieces are segregated and counted, and what the sorting record contains.',
+    intro: 'A 100% inspection checks every piece within the agreed scope instead of a sample. It is often used to sort goods after defects have been found.',
     parts: [
-      ['Defects typically recorded', ['Holes', 'Stains', 'Weaving faults', 'Printing faults', 'Slubs', 'Bars']],
-      ['How points are assigned', ['Points are given to each defect according to its size, following the grading rules of the applicable method.', 'Points are totalled per roll and assessed against the agreed acceptance criteria.']],
-      ['What is recorded for each roll', ['Defect mapping along the roll', 'Width', 'Roll length and roll identification', 'Shade', 'Appearance and construction']],
+      ['When it is used', ['A final inspection found defects above the agreed limit.', 'Goods must be sorted before shipment.', 'The buyer requires every piece to be checked.']],
+      ['How sorting works', ['The defect list and acceptance criteria are agreed first.', 'Every piece is inspected and defective pieces are separated and marked.', 'Acceptable and defective pieces are counted and recorded.']],
     ],
-    close: 'Agree the acceptance criteria before inspection starts. ASTM D5430 describes visual inspection and grading of fabrics; confirm the method your buyer requires.',
+    close: 'The time needed depends on the quantity, the defect list and the manpower agreed for the job.',
   },
   {
-    file: 'guide-fabric-gsm-and-width.html', cat: 'Fabrics', related: SERVICES[1],
-    title: 'How to Check Fabric GSM and Width',
-    desc: 'Why fabric GSM and width matter, what is compared against the specification and which tolerances and test methods apply.',
-    intro: 'GSM is the weight of a fabric in grams per square metre. Width affects cutting and fabric consumption. Both are checked against the specification before bulk cutting.',
-    parts: [
-      ['What is checked', ['GSM against the specification', 'Width against the specification', 'Consistency from roll to roll', 'Usable width compared with full width', 'Results against the agreed tolerances']],
-      ['Method', ['Follow the applicable conditioning and test method for the fabric.', 'Record the method used together with the results.']],
-    ],
-    close: 'ASTM D3776/D3776M covers mass per unit area of fabric. Use the method and tolerances specified by the buyer.',
-  },
-  {
-    file: 'guide-fabric-shade-variation.html', cat: 'Fabrics', related: SERVICES[1],
-    title: 'Fabric Shade Variation and Colour Assessment',
-    desc: 'Types of fabric shade variation, how shade is checked within and between rolls, and the role of lighting and approved standards.',
-    intro: 'Shade variation is one of the most common reasons for fabric and garment rejections. It can appear between rolls, within a roll, between lots and between garment panels.',
-    parts: [
-      ['Types of variation', ['Roll to roll', 'Within a roll', 'Lot to lot', 'Panel to panel in the finished garment']],
-      ['How shade is checked', ['Comparison with the approved standard', 'Side to side and centre to edge', 'Beginning, middle and end of the roll', 'Panel matching']],
-      ['Viewing conditions', ['Assess under the specified lighting.', 'Check for metamerism, where colours match under one light source and differ under another.', 'Use instrumental measurement when the buyer specifies it.']],
-    ],
-    close: 'Shade variation can have several process causes. An agreed approved standard and viewing condition make the assessment consistent.',
-  },
-  {
-    file: 'guide-home-textile-inspection.html', cat: 'Home Textiles', related: SERVICES[2],
+    file: 'guide-home-textile-inspection.html', cat: 'Home Textiles', related: svcBy('final-inspection'),
     title: 'Home Textile Quality Inspection',
-    desc: 'What is checked during home textile inspection for towels, bedding, quilts, upholstery and kitchen textiles.',
+    desc: 'What is checked when home textiles such as towels, bathrobes, bedding, quilts, curtains and kitchen textiles are inspected.',
     intro: 'Home textiles are judged on appearance, size, weight and how they are finished and packed. Each product type has its own checklist.',
     parts: [
-      ['Products covered', ['Towels and bathrobes', 'Bedsheets, pillowcases and duvet covers', 'Upholstery', 'Quilts', 'Kitchen textiles']],
+      ['Products covered', HOME_PRODUCTS],
       ['Main checks', ['Appearance', 'GSM and dimensions', 'Stitching', 'Shade', 'Print and embroidery', 'Shrinkage and absorbency where specified', 'Labels', 'Folding and packaging']],
     ],
-    close: 'Use a product-specific checklist built from the buyer&rsquo;s specification.',
+    close: 'Home textiles are inspected within the six inspection services, using a product-specific checklist built from the buyer&rsquo;s specification.',
   },
   {
-    file: 'guide-socks-hosiery-inspection.html', cat: 'Garments', related: SERVICES[0],
+    file: 'guide-socks-hosiery-inspection.html', cat: 'Garments', related: svcBy('final-inspection'),
     title: 'Socks and Hosiery Quality Inspection',
     desc: 'Common socks and hosiery defects and the checks made on knitting, size, toe and heel construction, elasticity, pairing and packaging.',
     intro: 'Socks and hosiery have their own defect types, mostly linked to knitting, sizing and pairing.',
@@ -563,7 +553,7 @@ const ARTICLES = [
     close: 'Findings are evaluated against the buyer&rsquo;s specification and the agreed defect classification.',
   },
   {
-    file: 'guide-container-loading-unloading.html', cat: 'Container Loading &amp; Unloading', related: SERVICES[3],
+    file: 'guide-container-loading-unloading.html', cat: 'Container Loading &amp; Unloading', related: svcBy('container'),
     title: 'Container Loading and Unloading Inspection Checklist',
     desc: 'A checklist for container loading and unloading inspection: container condition, loading sequence, stacking, carton damage and photographs.',
     intro: 'Loading and unloading are the two points where the condition of a shipment can be recorded. The checks differ slightly at each end.',
@@ -577,32 +567,77 @@ const ARTICLES = [
   {
     file: 'guide-factory-assessment.html', cat: 'Factory Assessment', related: FACTORY,
     title: 'Factory Assessment and Quality Management',
-    desc: 'What a factory assessment reviews, from capacity and machinery to quality procedures, CAPA and traceability, and how the assessment is carried out.',
+    desc: 'What a factory assessment reviews, from capability and machinery to quality controls, CAPA and production readiness, and how the assessment is carried out.',
     intro: 'A factory assessment gives a buyer a structured view of a manufacturer before or during a business relationship.',
     parts: [
-      ['What is reviewed', ['Factory profile and capacity', 'Machinery and workflow', 'Quality procedures', 'Incoming materials', 'Production quality checks', 'Testing facilities', 'Defects and CAPA', 'Documents and traceability', 'Production readiness']],
+      ['What is reviewed', ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'CAPA', 'Production readiness']],
       ['How it works', ['Define the scope with the client.', 'Visit the factory and review facilities, processes and records.', 'Report findings, gaps, risks and recommendations.']],
     ],
-    close: 'A factory assessment is an independent evaluation against an agreed scope. It is not a certification.',
+    close: 'A factory assessment is an independent evaluation against an agreed scope. It is not a certification, and no formal certificate is issued.',
   },
 ];
 
+/* ---------- shared journey content ---------- */
+const HOW_STEPS = [
+  ['Enquiry', 'You share the service, product, factory location and preferred date.'],
+  ['Coordination', 'Requirements, scope, schedule and quotation are agreed.'],
+  ['Inspection', 'The agreed inspection or assessment is conducted.'],
+  ['Reporting', 'Findings and photographic evidence are prepared and shared.'],
+];
+const howSteps = () => `<ol class="steps">
+        ${HOW_STEPS.map(([h, p], i) => `<li class="reveal"${i ? ` style="--d:${i * 70}ms"` : ''}><h3>${h}</h3><p>${p}</p></li>`).join('\n        ')}
+      </ol>`;
+const PORTAL_FEATURES = [
+  ['shield', 'Secure Report Library', 'Each client company sees only its own published reports.'],
+  ['search', 'Easy Report Search', 'Find a report by number, style, factory, service or date.'],
+  ['report', 'PDF Preview and Download', 'Open a report in the browser or download the PDF.'],
+  ['bell', 'Report Notifications', 'Be told when a new report has been published for you.'],
+];
+const portalPromo = `<section class="section">
+    <div class="container">
+      <div class="portal-promo reveal">
+        <div>
+          <p class="eyebrow">Client Portal</p>
+          <h2>Your inspection reports. All in one place.</h2>
+          <p>Access your inspection reports securely, whenever you need them. The MK Textile Service Client Portal makes report management simple and convenient.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="client-login.html">Explore the Client Portal ${arrow}</a></div>
+        </div>
+        <ul class="portal-features">
+          ${PORTAL_FEATURES.map(([ic, h, p]) => `<li><span class="icon-tile">${icon(ic)}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('\n          ')}
+        </ul>
+      </div>
+    </div>
+  </section>`;
+const productCoverage = (cls = 'section') => `<section class="${cls}">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Product Coverage</p>
+        <h2>Products we inspect</h2>
+        <p>Garments and home textiles are covered within the inspection services. They are not separate paid services.</p>
+      </div>
+      <div class="grid grid--2">
+        <div class="card reveal"><span class="icon-tile">${icon('shirt')}</span><h3>Garments</h3>${list(GARMENT_PRODUCTS, 'chips')}</div>
+        <div class="card reveal" style="--d:80ms"><span class="icon-tile">${icon('bed')}</span><h3>Home textiles</h3>${list(HOME_PRODUCTS, 'chips')}</div>
+      </div>
+    </div>
+  </section>`;
+
 /* ================= HOME ================= */
-const tickerItems = ['Apparel', 'Denim', 'Woven Garments', 'Knitwear', 'Sportswear', 'Socks &amp; Hosiery', 'Children&rsquo;s Wear', 'Fabric Rolls', 'Towels', 'Bedding', 'Quilts', 'Kitchen Textiles'];
+const tickerItems = ['Apparel', 'Denim', 'Woven Garments', 'Knitwear', 'Sportswear', 'Socks &amp; Hosiery', 'Children&rsquo;s Wear', 'Towels', 'Bathrobes', 'Bedding', 'Quilts', 'Curtains', 'Kitchen Textiles'];
 const tickerList = (hidden) => `<ul${hidden ? ' aria-hidden="true"' : ''}>${tickerItems.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 const guide = (file) => ARTICLES.find((a) => a.file === file);
 const HIGHLIGHTS = [
-  ['shirt', 'Garment Inspection', 'Quality checks from initial and bulk production through production monitoring and final random inspection.'],
-  ['layers', 'Fabric Inspection', 'Fabric quality, appearance, shade, construction and material verification.'],
-  ['bed', 'Home Textile Inspection', 'Towels, bedding, quilts and kitchen textiles checked for appearance, dimensions, workmanship and packing.'],
-  ['factory', 'Factory Assessment', 'Review of factory capability, facilities, quality systems and manufacturing processes.'],
+  ['clipboard', 'Six Inspection Services', 'From sample picking and production monitoring to final inspection, defect sorting and container checks.'],
+  ['factory', 'Factory Assessment', 'Independent review of factory capability, quality controls and production readiness.'],
+  ['shirt', 'Garments and Home Textiles', 'Apparel, denim, knitwear, sportswear, socks, towels, bedding, curtains and more.'],
+  ['report', 'Client Portal', 'Your published inspection reports, secure and in one place.'],
 ];
-const articleCard =(a, d = 0) => `<a class="card topic reveal"${d ? ` style="--d:${d}ms"` : ''} href="${a.file}"><span class="tag">${a.cat}</span><h3>${a.title}</h3><p>${a.desc}</p><span class="link-arrow">Read guide ${arrow}</span></a>`;
+const articleCard = (a, d = 0) => `<a class="card topic reveal"${d ? ` style="--d:${d}ms"` : ''} href="${a.file}"><span class="tag">${a.cat}</span><h3>${a.title}</h3><p>${a.desc}</p><span class="link-arrow">Read guide ${arrow}</span></a>`;
 
 page({
   file: 'index.html',
   title: 'Textile Inspection Services in Pakistan | MK Textile Service',
-  description: 'Independent third-party textile inspection and factory assessment services in Pakistan for international buyers, brands and businesses.',
+  description: 'Independent third-party inspection and factory assessment services in Pakistan: sample picking, production monitoring, final inspection, defect sorting and container inspection.',
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
@@ -613,8 +648,9 @@ page({
     address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' },
     logo: SITE_URL + '/assets/img/logo.png',
     image: SITE_URL + '/assets/img/logo.png',
-    description: 'Independent third-party textile inspection and factory assessment services in Pakistan.',
+    description: 'Independent third-party inspection and factory assessment services in Pakistan.',
     areaServed: { '@type': 'Country', name: 'Pakistan' },
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Inspection services', itemListElement: ALL.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: strip(s.name) } })) },
   },
   body: `<section class="hero">
     <svg class="hero-threads" viewBox="0 0 1440 360" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
@@ -629,14 +665,14 @@ page({
         <p class="lead">Independent third-party inspection and factory assessment services supporting international buyers, brands and businesses in maintaining product quality and manufacturing standards in Pakistan.</p>
         <div class="btn-row">
           <a class="btn btn--teal" href="inspection-services.html">Our Services ${arrow}</a>
-          <a class="btn btn--ghost" href="contact.html">Contact Us</a>
+          <a class="btn btn--ghost" href="${enquiry()}">Request a Quotation</a>
         </div>
         <ul class="hero-points">
           <li>${icon('check')}30+ years of industry experience</li>
           <li>${icon('check')}Based in Karachi, Pakistan</li>
         </ul>
       </div>
-      <ul class="hero-highlights" aria-label="Key services">
+      <ul class="hero-highlights" aria-label="What we offer">
         ${HIGHLIGHTS.map(([ic, h, p]) => `<li><span class="hl-icon">${icon(ic)}</span><div><h2>${h}</h2><p>${p}</p></div></li>`).join('\n        ')}
       </ul>
     </div>
@@ -666,11 +702,11 @@ page({
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow">Inspection Services</p>
-        <h2>Four inspection services, one clear report</h2>
-        <p>Open a service to see its scope, checkpoints and estimated rate.</p>
+        <h2>Six inspection services, one clear report</h2>
+        <p>Open a service to see when it is used, what is checked and its standard rate.</p>
       </div>
-      <div class="grid grid--4">
-        ${SERVICES.map((s, i) => `<a class="card reveal"${i ? ` style="--d:${i * 70}ms"` : ''} href="${s.file}">
+      <div class="grid grid--3">
+        ${SERVICES.map((s) => `<a class="card reveal" href="${s.file}">
           <span class="icon-tile">${icon(s.icon)}</span>
           <h3>${s.name}</h3>
           <p>${s.short}</p>
@@ -685,19 +721,21 @@ page({
       <div class="feature reveal">
         <span class="icon-tile">${icon('factory')}</span>
         <div>
-          <p class="eyebrow">Factory Assessment</p>
-          <h2>Factory Assessment &amp; Quality Audit</h2>
-          <p>A structured review of a manufacturer&rsquo;s production capability, quality management system, facilities and readiness to meet your requirements, reported with observations and photographs.</p>
+          <p class="eyebrow">Separate Service</p>
+          <h2>Factory Assessment</h2>
+          <p>An independent assessment of a manufacturer&rsquo;s profile, infrastructure, production capability, quality controls, documentation, CAPA and production readiness. It is not a certification.</p>
           <div class="btn-row">
             <a class="btn btn--primary" href="factory-assessment.html">View Factory Assessment ${arrow}</a>
-            <a class="btn btn--outline" href="${enquiry('factory-assessment')}">Discuss an Assessment</a>
+            <a class="btn btn--outline" href="${enquiry('factory-assessment')}">Request a Quotation</a>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--alt">
+  ${productCoverage('section section--alt')}
+
+  <section class="section">
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow">Why Choose MK Textile Service</p>
@@ -712,20 +750,18 @@ page({
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section--alt">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow">How it works</p>
+        <p class="eyebrow">How It Works</p>
         <h2>From enquiry to report in four steps</h2>
       </div>
-      <ol class="steps">
-        <li class="reveal"><h3>Enquiry</h3><p>Send the product, service, location and preferred inspection date.</p></li>
-        <li class="reveal" style="--d:70ms"><h3>Coordination</h3><p>Scope, sampling plan, acceptance criteria and schedule are agreed with you.</p></li>
-        <li class="reveal" style="--d:140ms"><h3>Inspection</h3><p>The inspection or assessment is carried out on site against the agreed criteria.</p></li>
-        <li class="reveal" style="--d:210ms"><h3>Reporting</h3><p>Findings, defect classification and photographic evidence in one clear report.</p></li>
-      </ol>
+      ${howSteps()}
+      <p class="after-grid reveal"><a class="link-arrow" href="how-it-works.html">How it works ${arrow}</a></p>
     </div>
   </section>
+
+  ${portalPromo}
 
   <section class="section section--alt">
     <div class="container">
@@ -734,79 +770,57 @@ page({
         <h2>Practical inspection guides</h2>
       </div>
       <div class="grid grid--3">
-        ${['guide-production-monitoring.html', 'guide-four-point-fabric-inspection.html', 'guide-container-loading-unloading.html'].map((f, i) => articleCard(guide(f), i * 70)).join('\n        ')}
+        ${['guide-inspection-services-explained.html', 'guide-aql-garment-inspection.html', 'guide-container-loading-unloading.html'].map((f, i) => articleCard(guide(f), i * 70)).join('\n        ')}
       </div>
       <p class="after-grid reveal"><a class="link-arrow" href="knowledge-centre.html">All guides ${arrow}</a></p>
     </div>
-  </section>`,
+  </section>
+
+  ${ctaBand(
+    'Request a quotation',
+    'Tell us the service, product, factory city and preferred date. We review every enquiry and reply with a quotation.',
+    `<a class="btn btn--teal" href="${enquiry()}">Request a Quotation ${arrow}</a>`
+  )}`,
 });
 
 /* ================= INSPECTION SERVICES OVERVIEW ================= */
-const OVERVIEW = [
-  {
-    svc: SERVICES[0],
-    intro: 'Independent quality inspections of apparel, denim and woven garments, knitwear, sportswear, socks and hosiery, and children&rsquo;s wear.',
-    coverage: ['Apparel', 'Denim &amp; woven', 'Knitwear', 'Sportswear', 'Socks &amp; hosiery', 'Children&rsquo;s wear'],
-    activities: ['Workmanship and stitching', 'Measurements', 'Print, embroidery and labels', 'Defect classification with photographic evidence'],
-  },
-  {
-    svc: SERVICES[1],
-    intro: 'Inspection of fabric rolls, construction, GSM, width, shade and dimensional performance.',
-    coverage: ['Woven fabric', 'Knitted fabric', 'Denim'],
-    activities: ['Fabric roll inspection, Four-Point system where applicable', 'GSM, width and roll length', 'Shade and colour variation', 'Shrinkage and dimensional stability'],
-  },
-  {
-    svc: SERVICES[2],
-    intro: 'Inspection of towels, bedding, quilts, kitchen textiles and related home textile products.',
-    coverage: ['Towels &amp; bathrobes', 'Bedding', 'Quilts', 'Kitchen textiles'],
-    activities: ['Fabric appearance and construction', 'GSM and dimensions', 'Stitching, shade, print and embroidery', 'Labels, folding and packaging'],
-  },
-  {
-    svc: SERVICES[3],
-    intro: 'One service covering the container and cartons at loading and at unloading, recorded with photographs and seal details.',
-    coverage: ['Container loading', 'Container unloading', 'Cartons &amp; quantities', 'Seals'],
-    activities: ['Container identity and condition', 'Loading sequence, handling and stacking', 'Wet, crushed, torn or shifted cartons on unloading', 'Final loading or unloading record'],
-  },
-];
+const rateRow = (s) => `<tr><th scope="row"><a href="${s.file}">${s.name}</a></th><td>US$${s.rate} ${s.fixed ? 'Fixed Fee' : 'per Man-Day'}</td></tr>`;
 
 page({
   file: 'inspection-services.html',
-  title: 'Inspection Services in Pakistan | Scope and Estimated Rates | MK Textile Service',
-  description: 'Third-party garment, fabric and material, home textile, and container loading and unloading inspection services in Pakistan, with estimated man-day rates.',
+  title: 'Inspection Services in Pakistan | Standard Service Rates | MK Textile Service',
+  description: 'Six third-party inspection services in Pakistan: Sample Picking, Production Monitoring, Final Inspection, During Production Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading, with standard rates.',
   body: `${pageHero({
     trail: [['Inspection Services']],
     eyebrow: 'Inspection Services',
     h1: 'Inspection Services in Pakistan',
-    lead: 'Four inspection services covering textile products from incoming material to container loading and unloading. Open a service to review its scope and checkpoints.',
-    buttons: `<a class="btn btn--outline" href="#rates">Estimated rates</a>`,
+    lead: 'Six inspection services covering an order from sample selection and production to final inspection, sorting and container loading and unloading. Factory Assessment is offered separately.',
+    buttons: `<a class="btn btn--outline" href="#rates">Standard service rates</a>`,
   })}
   <section class="section">
     <div class="container">
       <div class="grid grid--2">
-        ${OVERVIEW.map((o, i) => `<article class="card service-card reveal"${i % 2 ? ' style="--d:80ms"' : ''}>
-          <div class="service-card-head"><span class="icon-tile">${icon(o.svc.icon)}</span><div><h2>${o.svc.name}</h2><p class="card-rate">${price(o.svc)}</p></div></div>
-          <p>${o.intro}</p>
-          <h3>Product coverage</h3>
-          ${list(o.coverage, 'chips')}
-          <h3>Key inspection activities</h3>
-          ${list(o.activities, 'checks')}
-          <a class="btn btn--primary" href="${o.svc.file}">View Details ${arrow}</a>
+        ${SERVICES.map((s, i) => `<article class="card service-card reveal"${i % 2 ? ' style="--d:80ms"' : ''}>
+          <div class="service-card-head"><span class="icon-tile">${icon(s.icon)}</span><div><h2>${s.name}</h2><p class="card-rate">${price(s)}</p></div></div>
+          <p>${s.short}</p>
+          <div class="btn-row"><a class="btn btn--primary" href="${s.file}">View Details ${arrow}</a><a class="btn btn--outline" href="${enquiry(s.key)}">Request a Quotation</a></div>
         </article>`).join('\n        ')}
       </div>
     </div>
   </section>
-  <section class="section section--alt" id="rates">
+  ${productCoverage('section section--alt')}
+  <section class="section" id="rates">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow">Estimated Rates</p>
-        <h2>Estimated standard fees</h2>
-        <p>Rates are in US dollars per man-day. They are estimates, not fixed quotations.</p>
+        <p class="eyebrow">Rates</p>
+        <h2>Standard service rates</h2>
+        <p>Rates are in US dollars.</p>
       </div>
       <div class="rates reveal">
         <table>
-          <thead><tr><th scope="col">Service</th><th scope="col">Estimated standard fee</th></tr></thead>
+          <thead><tr><th scope="col">Service</th><th scope="col">Standard rate</th></tr></thead>
           <tbody>
-            ${ALL.map((s) => `<tr><th scope="row"><a href="${s.file}">${s.name}</a></th><td>US$${s.rate} / Man-Day</td></tr>`).join('\n            ')}
+            ${ALL.map(rateRow).join('\n            ')}
           </tbody>
         </table>
       </div>
@@ -817,167 +831,199 @@ page({
   </section>
   ${ctaBand(
     'Need to evaluate a manufacturer?',
-    'Factory Assessment &amp; Quality Audit is a separate service covering capability, quality management and production readiness.',
+    'Factory Assessment is a separate service covering capability, quality controls and production readiness.',
     `<a class="btn btn--teal" href="factory-assessment.html">Factory Assessment ${arrow}</a>`
   )}`,
 });
 
-/* ================= GARMENT ================= */
+/* ================= SERVICE PAGES ================= */
+const svcTitle = (s, extra) => `${s.name} in Pakistan${extra ? ' | ' + extra : ''} | MK Textile Service`;
+
 servicePage({
-  svc: SERVICES[0],
-  title: 'Garment Inspection in Pakistan | Production Monitoring &amp; Final Random Inspection | MK Textile Service',
-  description: 'Third-party garment inspection in Pakistan for apparel, denim, knitwear, sportswear, socks and hosiery: initial and during production checks, production monitoring and final random inspection.',
+  svc: svcBy('sample-picking'),
+  title: svcTitle(svcBy('sample-picking'), 'Random Sample Selection'),
+  description: 'Independent sample picking in Pakistan: random selection of samples from factory production or available stock, with identification, quantity, selection procedure and photographs. US$100 fixed fee.',
   eyebrow: 'Inspection Services',
-  intro: 'Independent garment inspection services designed to evaluate product quality, workmanship, measurements, appearance and packing at different production stages.',
-  requestLabel: 'Request Inspection Service',
-  sampleLabel: 'Request Sample Inspection Report',
-  sampleReports: 'final-random',
-  sections: [
-    block('Product coverage', list(['Apparel and garments', 'Denim and woven garments', 'Knitwear', 'Sportswear', 'Socks and hosiery', 'Children&rsquo;s wear'], 'chips')),
-    block('Inspection categories', `<ul class="rows">
-            ${STAGES.map(([name, text], i) => `<li><strong><span class="code">0${i + 1}</span>${name}</strong><span>${text}</span></li>`).join('\n            ')}
-          </ul>`, 'Inspection can be arranged in one category or in several for the same order.'),
-    block('Production Monitoring', `<p>Production Monitoring involves continuous or scheduled monitoring of garment production to evaluate workmanship, product quality, production progress and compliance with approved specifications throughout the manufacturing process.</p>
-          ${list(MONITORING, 'checks')}
-          <p class="muted" style="margin-top:18px">Purpose: identify quality problems early, support timely corrective action and reduce the risk of defects continuing through bulk production. This service may involve scheduled visits and ongoing follow-up during the production period according to the agreed scope.</p>`),
-    block('Checkpoints', list(['Product specifications and approved samples', 'Fabric and material condition', 'Workmanship and stitching', 'Measurements', 'Construction and assembly', 'Print and embroidery', 'Trims and accessories', 'Labels and branding', 'Colour and shade consistency', 'Functional and appearance checks', 'Defect classification', 'Packing and presentation where applicable', 'Photographic evidence'], 'checks checks--2')),
-    `<section class="reveal">
-          ${note('Scope, sampling and acceptance criteria', 'The inspection scope, sampling plan and acceptance criteria are agreed with the client for each inspection. There is no single universal setting applied to every order.')}
-        </section>`,
-  ],
+  intro: 'Random selection of samples from factory production or available stock, identified, counted and recorded so that the samples represent the goods.',
+  when: ['Samples are needed for laboratory testing.', 'Approval or reference samples must be drawn from bulk production.', 'Shipment samples must be selected independently of the factory.', 'Samples are required from available stock.'],
+  scope: ['Random selection from factory production or available stock', 'Identification of style, colour, size and order reference', 'Sample quantity as agreed', 'Selection procedure as agreed with the client', 'Labelling and sealing where applicable', 'Photographic records where applicable'],
+  products: PRODUCTS,
+  checkpoints: ['Order and style reference', 'Lot or stock the samples are drawn from', 'Random selection method', 'Sample quantity', 'Sample identification and labelling', 'Packing and sealing where applicable', 'Handover or dispatch details where agreed'],
+  procedure: [['Confirm requirements', 'Style, quantity, selection method and destination are agreed.'], ['Factory visit', 'The inspector attends the factory or stock location.'], ['Random selection', 'Samples are drawn at random from the agreed goods.'], ['Identify and record', 'Samples are identified, counted, labelled and photographed.'], ['Handover', 'Samples are handed over or dispatched as agreed.'], ['Record shared', 'The sample picking record is shared with you.']],
+  deliverables: ['Sample picking record with quantities and identification', 'Selection procedure followed', 'Photographs where applicable', 'Handover or dispatch details where agreed'],
 });
 
-/* ================= FABRIC ================= */
 servicePage({
-  svc: SERVICES[1],
-  title: 'Fabric &amp; Material Inspection in Pakistan | Four-Point System | MK Textile Service',
-  description: 'Fabric and material inspection in Pakistan: fabric rolls, Four-Point system, GSM, width, shade, shrinkage and spirality.',
+  svc: svcBy('production-monitoring'),
+  title: svcTitle(svcBy('production-monitoring'), 'Garment and Home Textile Production'),
+  description: 'Production monitoring in Pakistan through agreed factory visits: production progress, workmanship, quality performance, recurring defects, corrective actions and delivery progress. US$200 per man-day.',
   eyebrow: 'Inspection Services',
-  intro: 'Inspection of fabric and garment materials to identify quality variations and potential problems before they affect bulk production.',
-  requestLabel: 'Request Fabric Inspection',
-  sampleLabel: 'Request Sample Fabric Inspection Report',
-  sampleReports: 'fabric',
-  sections: [
-    block('Material coverage', list(['Woven fabric', 'Knitted fabric', 'Denim', 'Other textile materials', 'Trims and accessories'], 'chips')),
-    block('What is inspected', list(['Fabric roll inspection', 'Four-Point system where applicable', 'Construction and appearance', 'GSM', 'Width', 'Shade and colour variation', 'Shrinkage and dimensional stability', 'Knitted fabric spirality', 'Defect mapping', 'Roll and lot identification', 'Roll length', 'Incoming trims and accessories'], 'checks checks--2')),
-    `<section class="reveal">
-          ${note('Method and acceptance criteria', 'The applicable inspection method and acceptance criteria depend on the buyer&rsquo;s requirements and are confirmed before the inspection.')}
-        </section>`,
-  ],
+  intro: 'Agreed visits during manufacturing that follow production progress, workmanship, quality performance, recurring defects, corrective actions and delivery progress.',
+  when: ['Large or long-running orders.', 'A new factory or a new product.', 'Delivery dates are critical.', 'Quality problems have been seen on earlier orders.'],
+  scope: ['Production progress against the plan', 'Workmanship', 'Quality performance', 'Recurring defects and quality trends', 'Corrective actions taken by the factory', 'Delivery progress', 'Visits at the agreed frequency'],
+  products: PRODUCTS,
+  checkpoints: ['Production plan and output', 'Workmanship, stitching and construction', 'Measurements', 'Recurring defects', 'Corrective actions and follow-up', 'Quality risks and production issues', 'Delivery progress against the agreed schedule'],
+  procedure: [['Agree the scope', 'Checkpoints and visit frequency are agreed.'], ['Scheduled visits', 'The factory is visited at the agreed points.'], ['Monitor and record', 'Progress, workmanship and defects are recorded.'], ['Follow up', 'Corrective actions are checked on the next visit.'], ['Visit report', 'A report with photographs follows each visit.'], ['Delivery status', 'Delivery progress is tracked against the schedule.']],
+  deliverables: ['Monitoring report after each visit', 'Production progress and delivery status', 'Defect trends and corrective action follow-up', 'Photographs'],
+  extra: [`<section class="reveal">
+          ${note('How it differs from a During Production Inspection', 'Production Monitoring follows the order over several agreed visits. A During Production Inspection is a single inspection of work in progress at one point in production.', 'activity')}
+        </section>`],
 });
 
-/* ================= HOME TEXTILE ================= */
 servicePage({
-  svc: SERVICES[2],
-  title: 'Home Textile Inspection in Pakistan | Towels, Bedding, Quilts | MK Textile Service',
-  description: 'Home textile inspection in Pakistan for towels, bathrobes, bedsheets, duvet covers, quilts and kitchen textiles.',
+  svc: svcBy('final-inspection'),
+  title: svcTitle(svcBy('final-inspection'), 'AQL Inspection Before Shipment'),
+  description: 'Final inspection in Pakistan of completed goods: workmanship, measurements, appearance, labelling, quantity, packing and agreed AQL requirements, with defect classification and photographs. US$200 per man-day.',
   eyebrow: 'Inspection Services',
-  intro: 'Product quality inspection for home textile products, covering appearance, construction, dimensions, workmanship, functional details and packing requirements.',
-  requestLabel: 'Request Home Textile Inspection',
-  sampleLabel: 'Request Sample Home Textile Report',
-  sampleReports: 'home-textile',
-  sections: [
-    block('Product coverage', list(['Towels and bathrobes', 'Bedsheets', 'Pillowcases', 'Duvet covers', 'Curtains', 'Upholstery', 'Blankets', 'Quilts', 'Kitchen textiles', 'Related products'], 'chips')),
-    block('Checkpoints', list(['Fabric appearance and construction', 'GSM and dimensions', 'Stitching and seams', 'Shade', 'Print and embroidery', 'Shrinkage and absorbency where specified', 'Labels', 'Folding and packaging'], 'checks checks--2')),
-    `<section class="reveal">
-          ${note('Product-specific checklists', 'Each home textile product is inspected against a checklist built for that product and the buyer&rsquo;s specification.')}
-        </section>`,
-  ],
+  intro: 'Inspection of completed goods against the agreed specifications and AQL requirements, covering workmanship, measurements, appearance, labelling, quantity and packing.',
+  when: ['Production is complete and the goods are packed or mostly packed.', 'Before goods are released for shipment.', 'The buyer requires an independent result against the agreed AQL.'],
+  scope: ['Completed goods', 'Workmanship', 'Measurements', 'Appearance', 'Labelling', 'Quantity', 'Packing', 'Agreed AQL requirements'],
+  products: PRODUCTS,
+  checkpoints: ['Quantity and packing against the order', 'Random sample drawn as per the agreed AQL', 'Workmanship and construction', 'Measurements against the size specification', 'Appearance, colour and shade', 'Labels, care labels and markings', 'Carton marking and packing', 'Defect classification: critical, major and minor'],
+  procedure: [['Confirm order details', 'Specifications, AQL and acceptance criteria are agreed.'], ['Quantity and packing', 'Quantity and packing are checked against the order.'], ['Random sample', 'A random sample is drawn as per the agreed AQL.'], ['Inspect the sample', 'Workmanship, measurements, appearance and labelling are checked.'], ['Classify defects', 'Findings are classified as critical, major or minor.'], ['Report', 'The result is reported with photographs.']],
+  deliverables: ['Inspection report with findings against the agreed criteria', 'Defect classification', 'Photographs', 'Result based on the agreed AQL'],
 });
 
-/* ================= CONTAINER LOADING & UNLOADING ================= */
 servicePage({
-  svc: SERVICES[3],
-  title: 'Container Loading &amp; Unloading Inspection in Pakistan | MK Textile Service',
-  description: 'Container loading and unloading inspection in Pakistan: container condition, carton quantities, loading sequence and stacking, damage on unloading, photographs and seal records.',
+  svc: svcBy('during-production'),
+  title: svcTitle(svcBy('during-production'), 'Work in Progress Inspection'),
+  description: 'During production inspection in Pakistan: work in progress, workmanship, measurements, construction and appearance, with early identification of recurring defects. US$200 per man-day.',
+  eyebrow: 'Inspection Services',
+  intro: 'A single inspection of work in progress, carried out once bulk production is under way, to check workmanship, measurements, construction and appearance and to find recurring defects early.',
+  when: ['Bulk production has started and part of the order is complete.', 'Quality must be confirmed before production finishes.', 'There is a risk of recurring defects.'],
+  scope: ['Work in progress and finished pieces available', 'Workmanship', 'Measurements', 'Construction', 'Appearance', 'Early identification of recurring defects'],
+  products: PRODUCTS,
+  checkpoints: ['Production status and quantity completed', 'Workmanship and stitching', 'Measurements', 'Construction and assembly', 'Appearance, colour and shade', 'Trims, labels and accessories', 'Recurring defects'],
+  procedure: [['Confirm the order', 'Specifications and the production stage are agreed.'], ['Factory visit', 'The factory is visited while production is running.'], ['Inspect', 'Work in progress and finished pieces are inspected.'], ['Recurring defects', 'Repeated defects are identified and recorded.'], ['Share findings', 'Findings are explained so corrections can start early.'], ['Report', 'The report is shared with photographs.']],
+  deliverables: ['Inspection report of work in progress', 'Recurring defects identified', 'Photographs', 'Points for corrective action'],
+  extra: [`<section class="reveal">
+          ${note('How it differs from Production Monitoring', 'A During Production Inspection is one inspection at one point in production. Production Monitoring follows the order over several agreed visits.', 'scissors')}
+        </section>`],
+});
+
+servicePage({
+  svc: svcBy('defect-sorting'),
+  title: svcTitle(svcBy('defect-sorting'), 'Full Piece Inspection'),
+  description: '100% inspection and defect sorting in Pakistan: full-piece inspection within the agreed scope, defect identification, segregation, sorting, counting and recording of acceptable and defective pieces. US$200 per man-day.',
+  eyebrow: 'Inspection Services',
+  intro: 'Full piece-by-piece inspection within the agreed scope, identifying defects, segregating and sorting the goods, and counting and recording acceptable and defective pieces.',
+  when: ['A final inspection found defects above the agreed limit.', 'Goods must be sorted before shipment.', 'The buyer requires every piece to be checked.'],
+  scope: ['Full-piece inspection within the agreed scope', 'Defect identification', 'Segregation', 'Sorting', 'Counting', 'Recording acceptable and defective pieces'],
+  products: PRODUCTS,
+  checkpoints: ['Agreed defect list and acceptance criteria', 'Piece-by-piece inspection', 'Segregation and marking of defective pieces', 'Count of acceptable pieces', 'Count of defective pieces by defect type', 'Repacking of acceptable pieces where agreed'],
+  procedure: [['Agree the scope', 'Defect list, quantity and manpower are agreed.'], ['Set up', 'An inspection and sorting area is arranged at the factory.'], ['Inspect every piece', 'Each piece is checked against the defect list.'], ['Segregate', 'Defective pieces are separated and marked.'], ['Count and record', 'Acceptable and defective pieces are counted.'], ['Report', 'The sorting record is shared with photographs.']],
+  deliverables: ['Sorting report with counts', 'Defect types found', 'Record of acceptable and defective quantities', 'Photographs'],
+  extra: [`<section class="reveal">
+          ${note('Duration and manpower', 'The time needed depends on the quantity, the defect list and the manpower agreed for the job. This is confirmed in the quotation.', 'users')}
+        </section>`],
+});
+
+servicePage({
+  svc: svcBy('container'),
+  title: svcTitle(svcBy('container')),
+  description: 'Container loading and unloading inspection in Pakistan as one service: container condition, cleanliness, carton condition, quantity, loading sequence, handling, stacking, unloading condition, discrepancies and photographs. US$200 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'One service covering the container and cartons at loading and at unloading, recording the condition of the container, the goods and how they were handled.',
-  requestLabel: 'Request Container Inspection',
-  sampleLabel: 'Request Sample Container Report',
-  sampleReports: 'container',
-  sections: [
-    block('Container condition', list(['Container identity and condition before loading or unloading', 'Cleanliness and dryness', 'Visible damage', 'Holes and leakage', 'Odour and contamination', 'Floor, walls, roof, doors and locking arrangement', 'Seal details where applicable'], 'checks checks--2')),
-    block('Loading checks', list(['Carton identification and quantities as agreed', 'Loading sequence', 'Handling and stacking', 'Load arrangement', 'Visible carton damage and discrepancies', 'Photographs', 'Seal details', 'Final loading record'], 'checks checks--2')),
-    block('Unloading checks', list(['Container identity and seal', 'Condition before opening', 'Internal condition', 'Unloading sequence and handling', 'Wet, crushed, torn or shifted cartons', 'Quantity discrepancies where agreed', 'Visible damage', 'Photographs', 'Final unloading report'], 'checks checks--2')),
-    `<section class="reveal">
+  when: ['Goods are being loaded for export.', 'A shipment is being unloaded and its condition must be recorded.', 'Quantities and carton condition need an independent record.'],
+  scope: ['Container condition', 'Cleanliness', 'Carton condition', 'Quantity', 'Loading sequence', 'Handling', 'Stacking', 'Unloading condition', 'Discrepancies', 'Photographs'],
+  checkpoints: ['Container identity and seal details', 'Cleanliness and dryness', 'Holes, leakage and visible damage', 'Floor, walls, roof, doors and locking arrangement', 'Carton identification and quantities as agreed', 'Loading sequence, handling and stacking', 'Wet, crushed, torn or shifted cartons on unloading', 'Quantity discrepancies where agreed'],
+  procedure: [['Confirm details', 'Booking, cartons, quantities and timing are agreed.'], ['Container check', 'The empty or arriving container is inspected.'], ['Loading or unloading', 'Handling, sequence and stacking are observed.'], ['Cartons and quantity', 'Carton condition and quantities are recorded.'], ['Seal', 'Seal details are recorded where applicable.'], ['Report', 'The loading or unloading report is shared with photographs.']],
+  deliverables: ['Loading or unloading report', 'Container and carton condition', 'Quantities and discrepancies', 'Photographs and seal details'],
+  extra: [`<section class="reveal">
           ${note('Scope of the service', 'A container loading or unloading inspection records what was observed at the time. It does not guarantee cargo safety and does not replace the responsibilities of the carrier or shipper.', 'truck')}
-        </section>`,
-  ],
+        </section>`],
 });
 
-/* ================= FACTORY ASSESSMENT ================= */
 servicePage({
   svc: FACTORY,
   parent: false,
-  title: 'Factory Assessment &amp; Quality Audit in Pakistan | MK Textile Service',
-  description: 'Factory assessment and quality audit in Pakistan: production capability, quality management system, facilities, documentation, CAPA and production readiness.',
+  title: 'Factory Assessment in Pakistan | Independent Manufacturer Assessment | MK Textile Service',
+  description: 'Independent factory assessment in Pakistan: factory profile, infrastructure, production capability, machinery, manufacturing processes, quality controls, documentation, defect management, CAPA and production readiness. US$300 per man-day. Not a certification.',
   eyebrow: 'Factory Assessment',
-  intro: 'A structured assessment of manufacturing facilities to evaluate production capability, quality management, infrastructure, operational controls and readiness to meet buyer requirements.',
-  requestLabel: 'Discuss Factory Assessment',
-  sampleLabel: 'Request Sample Factory Assessment Report',
-  sampleReports: 'factory-assessment',
-  sections: [
-    block('Assessment scope', list(['Factory profile', 'Infrastructure', 'Production capability', 'Machinery and facilities', 'Quality management system', 'Production processes', 'Incoming material control', 'Production quality controls', 'Testing facilities and records', 'Documentation', 'Defect management', 'CAPA', 'Production readiness', 'Compliance and workplace checks within the agreed scope'], 'checks checks--2')),
-    block('Assessment workflow', `<ol class="steps steps--3">
-            <li><h3>Enquiry</h3><p>You send the factory details and what you need assessed.</p></li>
-            <li><h3>Confirm scope</h3><p>The assessment scope and criteria are agreed.</p></li>
-            <li><h3>Location and schedule</h3><p>Factory location and visit date are confirmed.</p></li>
-            <li><h3>Factory visit</h3><p>On-site visit to the manufacturing facility.</p></li>
-            <li><h3>Review</h3><p>Facilities, processes and records are reviewed.</p></li>
-            <li><h3>Observations</h3><p>Observations are recorded with photographs.</p></li>
-            <li><h3>Assessment report</h3><p>Findings are compiled in a structured report.</p></li>
-            <li><h3>Private sharing</h3><p>The report is shared privately with the client.</p></li>
-          </ol>`),
-    `<section class="reveal">
-          ${note('Not a certification', 'A factory assessment is an independent evaluation against a scope agreed with the client. It is not a certification, and no formal certificate is issued.', 'shield')}
-        </section>`,
-  ],
+  intro: 'An independent assessment of a manufacturer covering its profile, infrastructure, production capability, quality controls and readiness to meet buyer requirements. It is not a certification.',
+  when: ['Selecting a new supplier.', 'Before placing a large or first order.', 'Reviewing an existing supplier.'],
+  scope: ['Factory profile', 'Infrastructure', 'Production capability', 'Machinery', 'Manufacturing processes', 'Quality controls', 'Documentation', 'Defect management', 'CAPA', 'Production readiness'],
+  checkpoints: ['Capacity and production lines', 'Machinery condition and maintenance', 'Process flow and workmanship controls', 'Incoming material checks', 'In-process and final quality checks', 'Records and documentation', 'Defect handling and CAPA', 'Readiness for the planned order'],
+  procedure: [['Enquiry', 'You send the factory details and what you need assessed.'], ['Confirm scope', 'The assessment scope and criteria are agreed.'], ['Schedule', 'The factory location and visit date are confirmed.'], ['Factory visit', 'Facilities, processes and records are reviewed on site.'], ['Observations', 'Observations are recorded with photographs.'], ['Report', 'The assessment report is shared privately with you.']],
+  deliverables: ['Assessment report with observations', 'Strengths, gaps and risks', 'Photographs', 'Report shared privately'],
+  extra: [`<section class="reveal">
+          ${note('Not a certification', 'A factory assessment is an independent assessment against a scope agreed with the client. It is not a certification, and no formal certificate is issued.', 'shield')}
+        </section>`],
 });
 
-/* ================= SAMPLE REPORTS ================= */
+/* ================= HOW IT WORKS ================= */
 page({
-  file: 'sample-reports.html',
-  title: 'Request Sample Inspection Reports | MK Textile Service',
-  description: 'Select the inspection or factory assessment report types you would like to review and submit a private sample-report request to MK Textile Service.',
+  file: 'how-it-works.html',
+  title: 'How It Works | From Enquiry to Inspection Report | MK Textile Service',
+  description: 'How an inspection with MK Textile Service works: enquiry, coordination and quotation, inspection, and reporting with photographs shared through the Client Portal.',
   body: `${pageHero({
-    trail: [['Sample Reports']],
-    eyebrow: 'Sample Reports',
-    h1: 'Request Sample Reports',
-    lead: 'Select one or more report types you would like to review. Samples are shared privately by email or WhatsApp after your request has been reviewed.',
-    iconName: 'report',
+    trail: [['How It Works']],
+    eyebrow: 'How It Works',
+    h1: 'From enquiry to report',
+    lead: 'Every inspection follows the same four steps, from your enquiry to a clear report with photographic evidence.',
+    iconName: 'route',
+    buttons: `<a class="btn btn--primary" href="${enquiry()}">Request a Quotation ${arrow}</a>`,
   })}
   <section class="section">
     <div class="container">
-      <div class="section-head reveal">
-        <p class="eyebrow">Step 1</p>
-        <h2>Choose report types</h2>
-      </div>
-      <div data-report-picker class="reveal">
-        <div class="report-grid">
-          ${REPORTS.map(([value, name, hint]) => `<label class="report-option"><input type="checkbox" value="${value}"><span class="box">${icon('check')}</span><span class="txt"><strong>${name}</strong><small>${hint}</small></span></label>`).join('\n          ')}
-        </div>
-        <div class="report-bar">
-          <p data-report-count aria-live="polite">Select at least one report type to continue.</p>
-          <a class="btn btn--primary" data-report-go href="contact.html?service=sample-report#enquiry">Request Sample Reports ${arrow}</a>
-        </div>
-      </div>
+      ${howSteps()}
     </div>
   </section>
   <section class="section section--alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <p class="eyebrow">What happens next</p>
-        <h2>How the request works</h2>
+    <div class="container detail">
+      <div class="detail-main">
+        ${block('1. Enquiry', list(['Choose the service you need.', 'Tell us the product, the factory or inspection city and your preferred date.', 'Attach a specification, order sheet or tech pack if you have one.', 'You receive an enquiry reference and an acknowledgement by email.'], 'checks'))}
+        ${block('2. Coordination', list(['We review the enquiry and confirm the requirements.', 'Scope, schedule and manpower are agreed.', 'A quotation is sent to you.', 'The inspection is booked only after you confirm the quotation.'], 'checks'))}
+        ${block('3. Inspection', list(['The agreed inspection or assessment is carried out at the factory or location.', 'Findings are recorded against the agreed criteria.', 'Photographs are taken as evidence.'], 'checks'))}
+        ${block('4. Reporting', list(['Findings and photographic evidence are prepared in a clear report.', 'The report is shared with you by email.', 'Clients with a portal account can also view and download published reports in the Client Portal.'], 'checks'))}
       </div>
-      <ol class="steps">
-        <li class="reveal"><h3>Select report types</h3><p>Choose one or more of the report types above.</p></li>
-        <li class="reveal" style="--d:70ms"><h3>Complete the form</h3><p>The enquiry form opens with your selection filled in. Add your contact details.</p></li>
-        <li class="reveal" style="--d:140ms"><h3>Request is reviewed</h3><p>MK Textile Service reviews each sample-report request.</p></li>
-        <li class="reveal" style="--d:210ms"><h3>Sample shared privately</h3><p>A suitable sample is sent to you by email or WhatsApp.</p></li>
-      </ol>
-      <div class="reveal" style="margin-top:28px">
-        ${note('Confidentiality', 'There is no public report library. Confidential client inspection reports are never published, and reports are not available as open downloads.', 'shield')}
+      <aside class="detail-aside">
+        <div class="aside-card">
+          <h2>Start with an enquiry</h2>
+          <p>One form covers every service. Choose the service, add your details and send.</p>
+          <a class="btn btn--primary btn--block" href="${enquiry()}">Request a Quotation ${arrow}</a>
+        </div>
+        <div class="aside-card">
+          <h2>Client Portal</h2>
+          <p>Your published inspection reports, secure and in one place.</p>
+          <a class="btn btn--outline btn--block" href="client-login.html">Client Login</a>
+        </div>
+      </aside>
+    </div>
+  </section>`,
+});
+
+/* ================= CLIENT LOGIN ================= */
+page({
+  file: 'client-login.html',
+  noindex: true,
+  title: 'Client Login | MK Textile Service Client Portal',
+  description: 'Secure access to your published inspection reports in the MK Textile Service Client Portal.',
+  body: `${pageHero({
+    trail: [['Client Login']],
+    eyebrow: 'Client Portal',
+    h1: 'Client Login',
+    lead: 'The MK Textile Service Client Portal gives each client company secure access to its own published inspection reports.',
+    iconName: 'lock',
+  })}
+  <section class="section">
+    <div class="container detail">
+      <div class="detail-main">
+        ${block('What the portal offers', `<ul class="portal-features portal-features--page">
+            ${PORTAL_FEATURES.map(([ic, h, p]) => `<li><span class="icon-tile">${icon(ic)}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('\n            ')}
+          </ul>`)}
+        <section class="reveal">
+          ${note('Accounts are issued by MK Textile Service', 'There is no public registration. MK Textile Service creates an account for each client company and its users and sends the login details by email.', 'lock')}
+        </section>
       </div>
+      <aside class="detail-aside">
+        <div class="aside-card">
+          <h2>Portal access</h2>
+          <p>The Client Portal is being prepared. Login details will be sent to each client once it opens. For a report you need now, contact us.</p>
+          <a class="btn btn--primary btn--block" href="${enquiry()}">Contact Us ${arrow}</a>
+          <a class="btn btn--outline btn--block" href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a>
+        </div>
+      </aside>
     </div>
   </section>`,
 });
@@ -999,8 +1045,8 @@ page({
         <section class="reveal">
           <h2>Who we are</h2>
           <p>With 30+ years of industry experience, our approach is built on practical textile knowledge, hands-on quality assurance expertise and a strong understanding of manufacturing processes.</p>
-          <p>We understand that product quality is not just about identifying defects. It is about understanding specifications, monitoring production, evaluating materials and ensuring that products meet agreed requirements before shipment.</p>
-          <p>From garment and fabric inspections to home textiles, container loading and unloading inspections, and factory assessments, we provide professional, objective and reliable services tailored to each client&rsquo;s requirements.</p>
+          <p>We understand that product quality is not just about identifying defects. It is about understanding specifications, monitoring production and ensuring that products meet agreed requirements before shipment.</p>
+          <p>From sample picking, production monitoring and final inspection to 100% inspection and defect sorting, container loading and unloading inspection and factory assessment, we provide professional, objective and reliable services for garments and home textiles, tailored to each client&rsquo;s requirements.</p>
         </section>
         <section class="reveal">
           <h2>Our commitment</h2>
@@ -1021,9 +1067,8 @@ page({
         </div>
         <div class="aside-card">
           <h2>Discuss your inspection requirements</h2>
-          <p>Send the product, service, location and preferred date through the enquiry form.</p>
-          <a class="btn btn--primary btn--block" href="contact.html#enquiry">Discuss Your Requirements ${arrow}</a>
-          <a class="btn btn--outline btn--block" href="sample-reports.html">${icon('report')}Request Sample Reports</a>
+          <p>Send the service, product, factory city and preferred date through the enquiry form.</p>
+          <a class="btn btn--primary btn--block" href="${enquiry()}">Request a Quotation ${arrow}</a>
         </div>
       </aside>
     </div>
@@ -1032,19 +1077,19 @@ page({
 
 /* ================= KNOWLEDGE CENTRE ================= */
 const FAQS = [
-  ['Which products do you inspect?', 'Garments (apparel, denim and woven garments, knitwear, sportswear, socks and hosiery, children&rsquo;s wear), fabrics and materials, and home textiles such as towels and bedding. We also inspect containers and cartons at loading and unloading.'],
-  ['Which garment inspection categories do you offer?', `${STAGES.map(([n]) => n).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`],
-  ['How much does an inspection cost?', `Estimated standard fees are US$200 per man-day for inspection services and US$${FACTORY.rate} per man-day for Factory Assessment &amp; Quality Audit. ${RATE_NOTE}`],
+  ['Which products do you inspect?', `Garments (${GARMENT_PRODUCTS.join(', ').toLowerCase()}) and home textiles (${HOME_PRODUCTS.join(', ').toLowerCase()}). These are covered within the inspection services. We also inspect containers and cartons at loading and unloading.`],
+  ['Which inspection services do you offer?', `${SERVICES.map((s) => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Factory Assessment is offered as a separate service.`],
+  ['How much does an inspection cost?', `Sample Picking is US$100 as a fixed fee. Production Monitoring, Final Inspection, During Production Inspection, 100% Inspection &amp; Defect Sorting and Container Loading &amp; Unloading Inspection are US$200 per man-day. Factory Assessment is US$300 per man-day. ${RATE_NOTE}`],
   ['How are the sampling plan and acceptance criteria decided?', 'The scope, sampling plan and acceptance criteria are agreed with the client for each inspection. There is no single universal setting applied to every order.'],
-  ['Can I see a sample report before booking?', 'Yes. Select the report types on the Sample Reports page and submit the request. A suitable sample is shared privately after the request has been reviewed.'],
-  ['Is a factory assessment a certification?', 'No. It is an independent evaluation against a scope agreed with the client. No formal certificate is issued.'],
+  ['Is my inspection booked when I send an enquiry?', 'No. Every enquiry is reviewed first and a quotation is sent. The inspection is booked only after you confirm the quotation.'],
+  ['Is a factory assessment a certification?', 'No. It is an independent assessment against a scope agreed with the client. No formal certificate is issued.'],
 ];
 const CATS = [...new Set(ARTICLES.map((a) => a.cat))];
 
 page({
   file: 'knowledge-centre.html',
   title: 'Knowledge Centre | Textile Inspection Guides &amp; FAQs | MK Textile Service',
-  description: 'Textile inspection guides and frequently asked questions on AQL sampling, fabric inspection, garment defects, container checks and factory assessment.',
+  description: 'Textile inspection guides and frequently asked questions on inspection services, AQL sampling, garment defects, defect sorting, home textiles, container checks and factory assessment.',
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -1116,7 +1161,7 @@ for (const a of ARTICLES) {
           <h2>Related service</h2>
           <p>${a.related.name}: ${a.related.short}</p>
           <a class="btn btn--primary btn--block" href="${a.related.file}">View Service ${arrow}</a>
-          <a class="btn btn--outline btn--block" href="${enquiry(a.related.key)}">Send an Enquiry</a>
+          <a class="btn btn--outline btn--block" href="${enquiry(a.related.key)}">Request a Quotation</a>
         </div>
         <div class="aside-links">
           <h2>More guides</h2>
@@ -1131,25 +1176,20 @@ for (const a of ARTICLES) {
 }
 
 /* ================= CONTACT ================= */
-const ENQUIRY_TYPES = [
-  ['general', 'General Enquiry'],
-  ['garment', 'Garment Inspection'],
-  ['fabric', 'Fabric &amp; Material Inspection'],
-  ['home-textile', 'Home Textile Inspection'],
-  ['container', 'Container Loading &amp; Unloading Inspection'],
-  ['factory-assessment', 'Factory Assessment &amp; Quality Audit'],
-  ['sample-report', 'Sample Report Request'],
-];
+const field = (id, label, input, { req = false, hint = '', error = '', full = false } = {}) => `<div class="field${full ? ' field--full' : ''}">
+              <label for="${id}">${label} ${req ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>'}</label>
+              ${input}${hint ? `\n              <span class="hint">${hint}</span>` : ''}${error ? `\n              <span class="error">${error}</span>` : ''}
+            </div>`;
 
 page({
   file: 'contact.html',
-  title: 'Contact MK Textile Service | Inspection Enquiry Form',
-  description: 'Contact MK Textile Service about textile inspection or factory assessment in Pakistan. Send an enquiry or request a sample report.',
+  title: 'Get in Touch | Request a Quotation | MK Textile Service',
+  description: 'Request a quotation from MK Textile Service for inspection or factory assessment in Pakistan. One enquiry form for all seven services.',
   body: `${pageHero({
-    trail: [['Contact Us']],
-    eyebrow: 'Contact Us',
-    h1: 'Get in touch',
-    lead: 'Use the enquiry form for inspection requests, factory assessments and sample reports. One form covers every type of enquiry.',
+    trail: [['Get in Touch']],
+    eyebrow: 'Get in Touch',
+    h1: 'Request a quotation',
+    lead: 'One enquiry form covers every service. Each enquiry receives a reference number and is reviewed before a quotation is sent.',
   })}
   <section class="section">
     <div class="container contact-grid">
@@ -1160,7 +1200,7 @@ page({
         </div>
         <div class="contact-item reveal">
           <span class="icon-tile">${icon('chat')}</span>
-          <div><h3>Phone &amp; WhatsApp</h3><p><a href="tel:${PHONE}" translate="no">${PHONE_DISPLAY}</a></p><a class="link-arrow" href="${WA_URL}" data-whatsapp>Chat on WhatsApp ${arrow}</a></div>
+          <div><h3>WhatsApp</h3><p><a href="${WA_URL}" data-whatsapp translate="no">${PHONE_DISPLAY}</a></p><a class="link-arrow" href="${WA_URL}" data-whatsapp>Chat on WhatsApp ${arrow}</a></div>
         </div>
         <div class="contact-item reveal">
           <span class="icon-tile">${icon('pin')}</span>
@@ -1180,78 +1220,32 @@ page({
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_captcha" value="false">
           <input type="hidden" name="_next" value="${SITE_URL}/thank-you">
-          <input type="hidden" name="Report types" value="">
+          <input type="hidden" name="_autoresponse" value="">
+          <input type="hidden" name="Enquiry reference" value="">
           <div class="form-grid">
-            <div class="field">
-              <label for="f-name">Full Name <span class="req">*</span></label>
-              <input id="f-name" name="Full name" type="text" autocomplete="name" required>
-              <span class="error">Please enter your full name.</span>
-            </div>
-            <div class="field">
-              <label for="f-company">Company Name <span class="req">*</span></label>
-              <input id="f-company" name="Company" type="text" autocomplete="organization" required>
-              <span class="error">Please enter your company name.</span>
-            </div>
-            <div class="field">
-              <label for="f-email">Email Address <span class="req">*</span></label>
-              <input id="f-email" name="email" type="email" autocomplete="email" required>
-              <span class="error">Please enter a valid email address.</span>
-            </div>
-            <div class="field">
-              <label for="f-country">Country <span class="req">*</span></label>
-              <input id="f-country" name="Country" type="text" autocomplete="country-name" required>
-              <span class="error">Please enter your country.</span>
-            </div>
-            <div class="field">
-              <label for="f-type">Enquiry Type / Inspection Category <span class="req">*</span></label>
-              <select id="f-type" name="Enquiry type" required>
-                ${ENQUIRY_TYPES.map(([v, l]) => `<option value="${strip(l)}" data-key="${v}">${l}</option>`).join('')}
-              </select>
-              <span class="error">Please choose an enquiry type.</span>
-            </div>
-            <div class="field">
-              <label for="f-stage">Inspection Stage <span class="opt">(if relevant)</span></label>
-              <select id="f-stage" name="Inspection stage">
-                <option value="">Not Applicable / Not Sure</option>
-                ${STAGES.map(([name]) => `<option>${name}</option>`).join('')}
-              </select>
-            </div>
-            <fieldset class="field field--full" data-report-field hidden>
-              <legend>Selected Report Type(s)</legend>
-              <div class="check-grid">
-                ${REPORTS.map(([value, name]) => `<label><input type="checkbox" data-report value="${value}">${name}</label>`).join('\n                ')}
-              </div>
-            </fieldset>
-            <div class="field">
-              <label for="f-location">Factory / Inspection Location in Pakistan <span class="opt">(optional)</span></label>
-              <input id="f-location" name="Location" type="text" placeholder="e.g. Karachi">
-            </div>
-            <div class="field">
-              <label for="f-qty">Product Quantity <span class="opt">(if known)</span></label>
-              <input id="f-qty" name="Quantity" type="text" inputmode="numeric">
-            </div>
-            <div class="field">
-              <label for="f-date">Preferred Inspection Date <span class="opt">(optional)</span></label>
-              <input id="f-date" name="Preferred inspection date" type="date">
-            </div>
-            <div class="field field--full">
-              <label for="f-message">Inspection Requirements / Details <span class="req" data-msg-req>*</span><span class="opt" data-msg-opt hidden>(optional)</span></label>
-              <textarea id="f-message" name="Message" required></textarea>
-              <span class="error">Please describe your requirements.</span>
-            </div>
-            <div class="field field--full">
-              <label for="f-file">Attach a File <span class="opt">(optional)</span></label>
-              <input id="f-file" name="attachment" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">
-              <span class="hint">PDF, Word, Excel, image or ZIP, up to 10 MB. For example a specification, tech pack or order sheet.</span>
-              <span class="error">This file is larger than 10 MB. Please attach a smaller file.</span>
-            </div>
+            ${field('f-name', 'Full Name', '<input id="f-name" name="Full name" type="text" autocomplete="name" required>', { req: true, error: 'Please enter your full name.' })}
+            ${field('f-company', 'Company Name', '<input id="f-company" name="Company name" type="text" autocomplete="organization" required>', { req: true, error: 'Please enter your company name.' })}
+            ${field('f-email', 'Email Address', '<input id="f-email" name="email" type="email" autocomplete="email" required>', { req: true, error: 'Please enter a valid email address.' })}
+            ${field('f-country', 'Country', '<input id="f-country" name="Country" type="text" autocomplete="country-name" required>', { req: true, error: 'Please enter your country.' })}
+            ${field('f-service', 'Service Required', `<select id="f-service" name="Service required" required>
+                <option value="">Select a service</option>
+                ${ALL.map((s) => `<option value="${strip(s.name)}" data-key="${s.key}">${s.name}</option>`).join('')}
+              </select>`, { req: true, error: 'Please choose a service.' })}
+            ${field('f-city', 'Factory / Inspection City', '<input id="f-city" name="Factory / inspection city" type="text" placeholder="e.g. Karachi" required>', { req: true, error: 'Please enter the factory or inspection city.' })}
+            ${field('f-product', 'Product Type', '<input id="f-product" name="Product type" type="text" list="product-list" placeholder="e.g. Knitwear, towels"><datalist id="product-list">' + PRODUCTS.map((p) => `<option value="${strip(p)}">`).join('') + '</datalist>')}
+            ${field('f-ref', 'Style / Order Reference', '<input id="f-ref" name="Style / order reference" type="text">')}
+            ${field('f-qty', 'Order Quantity', '<input id="f-qty" name="Order quantity" type="text" inputmode="numeric">')}
+            ${field('f-date', 'Preferred Inspection Date', '<input id="f-date" name="Preferred inspection date" type="date">')}
+            ${field('f-duration', 'Expected Inspection Duration (if known)', '<input id="f-duration" name="Expected inspection duration" type="text" placeholder="e.g. 1 man-day">', { full: true })}
+            ${field('f-message', 'Requirements / Instructions', '<textarea id="f-message" name="Requirements / instructions"></textarea>', { full: true })}
+            ${field('f-file', 'File Attachment', '<input id="f-file" name="attachment" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">', { full: true, hint: 'PDF, Word, Excel, image or ZIP, up to 10 MB. For example a specification, tech pack or order sheet.', error: 'This file is larger than 10 MB. Please attach a smaller file.' })}
             <div class="hp" aria-hidden="true">
               <label for="f-website">Leave this field empty</label>
               <input id="f-website" name="_honey" type="text" tabindex="-1" autocomplete="off">
             </div>
           </div>
           <div class="form-foot">
-            <p>Your details are used only to respond to this enquiry. See our <a href="privacy-policy.html">Privacy Policy</a>.</p>
+            <p>Sending an enquiry does not book an inspection. We review it and reply with a quotation. See our <a href="privacy-policy.html">Privacy Policy</a>.</p>
             <button class="btn btn--primary" type="submit">Send Enquiry ${arrow}</button>
           </div>
           <div class="form-status" role="status" aria-live="polite"></div>
@@ -1276,20 +1270,21 @@ const legalPage = (file, h1, lead, parts) => page({
 });
 
 legalPage('privacy-policy.html', 'Privacy Policy', 'How MK Textile Service handles the information you send through this website.', [
-  ['Information we collect', `<p>When you send an enquiry or a sample-report request, we receive the details you enter in the form: your name, company name, email address, country, the service you are enquiring about, any inspection stage, location, quantity and preferred date you provide, your message and any file you attach.</p>`],
-  ['How we use it', `<p>We use these details only to review your requirements, respond to your enquiry, prepare a quotation and share requested sample reports. We do not ask for information we do not need for these purposes.</p>`],
-  ['Who receives it', `<p>Enquiry details are received by MK Textile Service. Service providers that support the website, such as hosting and email, may process the data on our behalf. Enquiries and attached files are delivered to our inbox by email through the form service FormSubmit. This website loads its typeface from Google Fonts.</p>`],
-  ['Cookies and analytics', `<p>This website does not currently use analytics or marketing cookies. If you choose a language other than English, the page is translated by Google Translate and a cookie remembers your choice. If these are introduced, a cookie preference banner will be shown first so that you can accept or reject optional cookies.</p>`],
+  ['Information we collect', `<p>When you send an enquiry, we receive the details you enter in the form: your name, company name, email address, country, the service required, the factory or inspection city, and any product type, style or order reference, quantity, preferred date, expected duration, instructions and file you provide.</p>`],
+  ['How we use it', `<p>We use these details only to review your requirements, respond to your enquiry, send an acknowledgement with your enquiry reference and prepare a quotation. We do not ask for information we do not need for these purposes.</p>`],
+  ['Who receives it', `<p>Enquiry details are received by MK Textile Service. Service providers that support the website, such as hosting and email, may process the data on our behalf. Enquiries and attached files are delivered to our inbox by email through the form service FormSubmit, which also sends the acknowledgement to the email address you enter. This website loads its typeface from Google Fonts.</p>`],
+  ['Cookies and analytics', `<p>This website does not currently use analytics or marketing cookies. If you choose a language other than English, the page is translated by Google Translate and a cookie remembers your choice. If optional cookies are introduced, a cookie preference banner will be shown first so that you can accept or reject them.</p>`],
   ['Retention and your requests', `<p>Enquiry records are kept only as long as needed to handle your enquiry and any resulting business relationship. You may ask us to correct or delete your details, where applicable.</p>`],
   ['Contact', `<p>For privacy questions or requests, email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`],
 ]);
 
 legalPage('terms.html', 'Terms &amp; Conditions', 'Terms for using the MK Textile Service website and its enquiry form.', [
   ['Website information', `<p>The content of this website is provided for general information about our services. We aim to keep it accurate, but it may change without notice. Knowledge Centre guides are educational and are not a substitute for the full text of any standard or for buyer-specific criteria.</p>`],
-  ['Enquiries and quotations', `<p>Sending an enquiry does not create a contract. Rates shown on this website are estimates, not fixed quotations. ${RATE_NOTE}</p>`],
+  ['Enquiries and quotations', `<p>Sending an enquiry does not create a contract or a booking. An inspection is booked only after the client confirms a quotation. ${RATE_NOTE}</p>`],
   ['Inspection scope', `<p>Each inspection or assessment is carried out against the scope, specifications, sampling plan and acceptance criteria agreed with the client for that assignment.</p>`],
   ['Inspection disclaimer', `<p>This report represents the inspection findings observed at the time and location of inspection, based on the agreed scope, specifications and sampling requirements. The findings relate only to the items and conditions examined. An inspection based on sampling does not guarantee that every item in an inspected lot or shipment is free from defects. The report should be considered together with the agreed inspection criteria and any limitations recorded during the inspection.</p>`],
-  ['Confidentiality', `<p>Client inspection and assessment reports are confidential. Sample reports are shared privately on request and are not published on this website.</p>`],
+  ['Confidentiality', `<p>Client inspection and assessment reports are confidential. They are shared only with the client concerned, by email or through that client&rsquo;s account in the Client Portal, and are never published on this website.</p>`],
+  ['Factory Assessment', `<p>A factory assessment is an independent assessment against an agreed scope. It is not a certification, and no formal certificate is issued.</p>`],
   ['Intellectual property', `<p>The content and design of this website belong to MK Textile Service and may not be reused without permission.</p>`],
   ['Contact', `<p>Questions about these terms can be sent to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`],
 ]);
@@ -1304,7 +1299,7 @@ page({
     trail: [['Enquiry sent']],
     eyebrow: 'Thank you',
     h1: 'Your enquiry has been sent',
-    lead: 'MK Textile Service has received your enquiry and will reply to you by email.',
+    lead: 'MK Textile Service has received your enquiry and will review it and reply with a quotation. This is not a booking confirmation. <span data-ref-line hidden>Your enquiry reference is <strong data-ref translate="no"></strong>.</span>',
     iconName: 'check',
     buttons: `<a class="btn btn--primary" href="index.html">Back to Home ${arrow}</a><a class="btn btn--outline" href="inspection-services.html">Inspection Services</a>`,
   })}`,
@@ -1316,4 +1311,4 @@ writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SI
 const urls = built.map((f) => `  <url><loc>${SITE_URL}/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}</loc></url>`).join('\n');
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 
-console.log(`Built ${built.length} indexed pages + 3 noindex pages (legal, thank-you).`);
+console.log(`Built ${built.length} indexed pages + 4 noindex pages (legal, thank-you, client login).`);

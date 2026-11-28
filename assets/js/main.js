@@ -5,7 +5,8 @@
   /* Business details. The enquiry form posts to its own action attribute
      (FormSubmit, set once in build.mjs). */
   var CONFIG = {
-    whatsapp: '923212308070',
+    whatsapp: '923202308768',
+    whatsappDisplay: '+92 320 2308768',
     email: 'info@mktextileservice.com',
     maxFile: 10 * 1024 * 1024, // FormSubmit rejects attachments over 10 MB
     whatsappMessage: 'Hello MK Textile Service, I would like to enquire about your inspection services.'
@@ -35,7 +36,7 @@
   }
   if (toggle) {
     toggle.addEventListener('click', function () { setNav(!root.classList.contains('nav-open')); });
-    window.addEventListener('resize', function () { if (window.innerWidth >= 1180) setNav(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setNav(false); });
   }
 
   /* Dropdown (click / touch; hover and focus are handled in CSS) */
@@ -50,7 +51,7 @@
   });
   doc.addEventListener('click', function (e) {
     $$('.has-sub.is-open').forEach(function (li) {
-      if (!li.contains(e.target) && window.innerWidth >= 1180) {
+      if (!li.contains(e.target) && window.innerWidth >= 1280) {
         li.classList.remove('is-open');
         var b = $('.sub-toggle', li);
         if (b) b.setAttribute('aria-expanded', 'false');
@@ -333,6 +334,8 @@
       });
     });
   }
+  /* Arabic reads right to left */
+  if (currentLang === 'ar') { root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar'); root.classList.add('rtl'); }
   if (currentLang !== 'en') {
     window.mkTranslateInit = function () {
       /* global google */
@@ -353,58 +356,38 @@
 
   var params = new URLSearchParams(window.location.search);
 
-  /* Sample Reports page: choose report types, then continue to the enquiry form */
-  var picker = $('[data-report-picker]');
-  if (picker) {
-    var boxes = $$('input[type="checkbox"]', picker);
-    var go = $('[data-report-go]');
-    var count = $('[data-report-count]');
-    var pre = (params.get('reports') || '').split(',');
-    boxes.forEach(function (b) { if (pre.indexOf(b.value) > -1) b.checked = true; });
-    var sync = function () {
-      var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-      go.href = 'contact.html?service=sample-report' + (picked.length ? '&reports=' + picked.join(',') : '') + '#enquiry';
-      go.setAttribute('aria-disabled', String(!picked.length));
-      if (!picked.length) go.setAttribute('tabindex', '-1'); else go.removeAttribute('tabindex');
-      count.textContent = picked.length
-        ? picked.length + ' report type' + (picked.length > 1 ? 's' : '') + ' selected'
-        : 'Select at least one report type to continue.';
-    };
-    picker.addEventListener('change', sync);
-    sync();
-  }
-
-  /* Common enquiry form, delivered to the inbox by FormSubmit: in the
-     background when there is no file, or as a normal form post (needed for
-     attachments) that returns to the thank-you page. */
+  /* Common enquiry form, delivered by FormSubmit: in the background when there
+     is no file, or as a normal form post (needed for attachments) that returns
+     to the thank-you page. Each enquiry gets a reference (MK-YYMMDD-XXXX) that
+     goes into the email to MK, the acknowledgement to the customer and the
+     confirmation on screen. A repeat of the same enquiry within 10 minutes is
+     stopped so a double click or a refresh cannot send it twice. */
   var form = $('#enquiry-form');
   if (form) {
-    var type = form.elements['Enquiry type'];
-    var reportField = $('[data-report-field]', form);
-    var reportBoxes = $$('input[data-report]', form);
+    var service = form.elements['Service required'];
     var fileInput = form.elements['attachment'];
-    var msg = form.elements['Message'];
     var status = $('.form-status', form);
     var btn = $('button[type="submit"]', form);
-    var typeKey = function () { return type.options[type.selectedIndex].getAttribute('data-key'); };
 
-    var service = (params.get('service') || '').replace(/[^a-z-]/g, '');
-    var preset = service && $('option[data-key="' + service + '"]', type);
-    if (preset) type.value = preset.value;
-    var chosen = (params.get('reports') || '').split(',');
-    reportBoxes.forEach(function (b) { if (chosen.indexOf(b.value) > -1) b.checked = true; });
+    var preKey = (params.get('service') || '').replace(/[^a-z0-9-]/g, '');
+    var preset = preKey && $('option[data-key="' + preKey + '"]', service);
+    if (preset) service.value = preset.value;
 
-    // Sample-report requests: show report checkboxes; the message becomes optional.
-    var syncReports = function () {
-      var sample = typeKey() === 'sample-report';
-      reportField.hidden = !sample;
-      msg.required = !sample;
-      $('[data-msg-req]', form).hidden = sample;
-      $('[data-msg-opt]', form).hidden = !sample;
-      if (sample) { msg.closest('.field').classList.remove('is-invalid'); msg.removeAttribute('aria-invalid'); }
+    var makeRef = function () {
+      var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
+      var rnd = window.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint8Array(4)) : [0, 0, 0, 0].map(function () { return Math.floor(Math.random() * 256); });
+      for (var i = 0; i < 4; i++) r += chars[rnd[i] % chars.length];
+      return 'MK-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + r;
     };
-    type.addEventListener('change', syncReports);
-    syncReports();
+    var fingerprint = function () {
+      return [form.elements['email'].value, service.value, form.elements['Factory / inspection city'].value, form.elements['Style / order reference'].value, form.elements['Requirements / instructions'].value]
+        .join('|').toLowerCase().replace(/\s+/g, ' ').trim();
+    };
+    var store = {
+      get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
 
     var say = function (kind, text) {
       status.className = 'form-status is-' + kind;
@@ -456,19 +439,27 @@
       if (form.elements['_honey'].value) { say('success', 'Thank you. Your enquiry has been sent.'); return; } // bots only
       if (!validate()) { say('error', 'Please complete the highlighted fields.'); return; }
 
-      var sample = typeKey() === 'sample-report';
-      form.elements['Report types'].value = sample
-        ? reportBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.parentNode.textContent.trim(); }).join('; ')
-        : '';
-      form.elements['_subject'].value = 'Website enquiry: ' + type.value + ' - ' + form.elements['Full name'].value.trim();
-      form.elements['_next'].value = window.location.origin + '/thank-you.html';
+      var fp = fingerprint(), last = store.get('mk-last-enquiry');
+      if (last && last.fp === fp && Date.now() - last.t < 10 * 60 * 1000) {
+        say('info', 'This enquiry has already been sent (reference ' + last.ref + '). We will reply by email.');
+        return;
+      }
+
+      var ref = makeRef();
+      var name = form.elements['Full name'].value.trim();
+      form.elements['Enquiry reference'].value = ref;
+      form.elements['_subject'].value = 'Enquiry ' + ref + ': ' + service.value + ' - ' + name;
+      form.elements['_autoresponse'].value = 'Dear ' + name + ',\n\nThank you for your enquiry to MK Textile Service.\n\nEnquiry reference: ' + ref + '\nService required: ' + service.value + '\n\nWe will review your requirements and reply with a quotation. This is an acknowledgement only; the inspection is booked after you confirm our quotation.\n\nMK Textile Service\n' + CONFIG.email + '\nWhatsApp: ' + CONFIG.whatsappDisplay + '\nmktextileservice.com';
+      form.elements['_next'].value = window.location.origin + '/thank-you.html?ref=' + encodeURIComponent(ref);
 
       sending = true;
       btn.disabled = true;
+      var done = function () { store.set('mk-last-enquiry', { fp: fp, ref: ref, t: Date.now() }); };
 
       // A file can only travel with a normal form post.
       if (fileInput.files && fileInput.files.length) {
         say('info', 'Sending your enquiry and file...');
+        done();
         // Leave empty optional fields out of the email.
         $$('input, select, textarea', form).forEach(function (el) {
           if (el.name && el.type !== 'file' && el.name !== '_honey' && el.value === '') el.disabled = true;
@@ -492,12 +483,19 @@
           if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'HTTP ' + res.status);
         });
       }).then(function () {
+        done();
         form.reset();
-        syncReports();
-        say('success', 'Thank you. Your enquiry has been sent and MK Textile Service will reply to you by email.');
+        say('success', 'Thank you. Your enquiry has been sent. Your reference is ' + ref + '. An acknowledgement has been sent to your email address, and we will reply with a quotation. This is not a booking confirmation.');
       }).catch(function () {
         say('error', 'Sorry, your enquiry could not be sent. Please try again, or email us at ' + CONFIG.email + '.');
       }).then(function () { sending = false; btn.disabled = false; });
     });
+  }
+
+  /* Thank-you page: show the enquiry reference passed back in the URL */
+  var refOut = $('[data-ref]');
+  if (refOut) {
+    var refVal = (params.get('ref') || '').replace(/[^A-Z0-9-]/g, '');
+    if (refVal) { refOut.textContent = refVal; $('[data-ref-line]').hidden = false; }
   }
 })();

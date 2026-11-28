@@ -5,6 +5,14 @@
     { "source": "/packaging-shipment-inspection", "destination": "/inspection-services", "permanent": true },
     { "source": "/container-loading-supervision", "destination": "/container-loading-unloading-inspection", "permanent": true },
     { "source": "/container-unloading-inspection", "destination": "/container-loading-unloading-inspection", "permanent": true },
-    { "source": "/guide-packaging-carton-inspection", "destination": "/knowledge-centre", "permanent": true }
+    { "source": "/guide-packaging-carton-inspection", "destination": "/knowledge-centre", "permanent": true },
+    { "source": "/garment-inspection", "destination": "/inspection-services", "permanent": true },
+    { "source": "/fabric-material-inspection", "destination": "/inspection-services", "permanent": true },
+    { "source": "/home-textile-inspection", "destination": "/inspection-services", "permanent": true },
+    { "source": "/sample-reports", "destination": "/contact", "permanent": true },
+    { "source": "/guide-four-point-fabric-inspection", "destination": "/knowledge-centre", "permanent": true },
+    { "source": "/guide-fabric-gsm-and-width", "destination": "/knowledge-centre", "permanent": true },
+    { "source": "/guide-fabric-shade-variation", "destination": "/knowledge-centre", "permanent": true },
+    { "source": "/guide-garment-inspection-categories", "destination": "/guide-inspection-services-explained", "permanent": true }
   ]
 }
