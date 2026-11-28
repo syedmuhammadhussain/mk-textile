@@ -168,7 +168,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-threads { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 60%; color: var(--teal); opacity: .34; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(64px, 9vw, 120px); }
 .hero h1 { color: #fff; font-size: clamp(2.3rem, 5.2vw, 4rem); }
-.hero h1 span { display: block; color: var(--teal); }
+.hero h1 .accent { display: block; color: var(--teal); }
 .hero .lead { margin-top: 22px; color: rgba(255, 255, 255, .8); }
 .hero .btn-row { margin-top: 32px; }
 .hero-points { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 38px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .9rem; color: rgba(255, 255, 255, .82); }
@@ -558,12 +558,12 @@ a.card > .card-rate { margin-top: 12px; }
 
 /* ---------- Light themes (data-shade 2, 3, 4): pale surfaces instead of dark blocks ---------- */
 :root[data-shade]:not([data-shade="1"]) { --gold-text: #9A7212; }
-:root[data-shade]:not([data-shade="1"]) .hero { color: var(--ink); background: linear-gradient(135deg, var(--surface-a) 0%, var(--surface-b) 100%); border-bottom: 1px solid var(--line); }
+:root[data-shade]:not([data-shade="1"]) .hero { color: var(--ink); background: var(--bg-alt); border-bottom: 1px solid var(--line); }
 :root[data-shade]:not([data-shade="1"]) .hero::before { filter: invert(1); opacity: .7; }
-:root[data-shade]:not([data-shade="1"]) .hero::after { background: radial-gradient(closest-side, rgba(197, 155, 39, .2), transparent); }
+:root[data-shade]:not([data-shade="1"]) .hero::after { background: radial-gradient(closest-side, rgba(197, 155, 39, .16), transparent); }
 :root[data-shade]:not([data-shade="1"]) .hero-threads { opacity: .5; }
 :root[data-shade]:not([data-shade="1"]) .hero h1 { color: var(--navy); }
-:root[data-shade]:not([data-shade="1"]) .hero h1 span { color: var(--gold-text); }
+:root[data-shade]:not([data-shade="1"]) .hero h1 .accent { color: var(--gold-text); }
 :root[data-shade]:not([data-shade="1"]) .eyebrow--light { color: var(--teal-600); }
 :root[data-shade]:not([data-shade="1"]) .hero .lead { color: var(--muted); }
 :root[data-shade]:not([data-shade="1"]) .hero-points { border-top-color: var(--line); color: var(--ink); }
@@ -608,3 +608,180 @@ a.card > .card-rate { margin-top: 12px; }
 
 /* Translated pages (e.g. German) have long words: let text blocks shrink and wrap instead of widening the page */
 .page-hero-inner > div, .hero-grid > *, .service-card-head > div, .detail-main, .detail-aside { min-width: 0; max-width: 100%; }
+
+/* =====================================================================
+   MOTION — entrance, scroll reveal, hover depth. Everything waits for
+   html.is-loaded (set when the preloader curtain lifts). Respects
+   prefers-reduced-motion (block at the end).
+   ===================================================================== */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-io: cubic-bezier(.76, 0, .24, 1); }
+
+/* scroll progress */
+#progress { position: fixed; top: 0; left: 0; z-index: 1000; width: 100%; height: 3px; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--teal), #E5BA42 40%, var(--navy)); pointer-events: none; will-change: transform; }
+
+/* split headings: each word rises out of its own mask */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.wi { display: inline-block; transform: translateY(110%) rotate(4deg); transform-origin: 0 100%; transition: transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 45ms + var(--wd, 80ms)); }
+.is-in .wi, .is-loaded .hero h1 .wi, .is-loaded .page-hero h1 .wi { transform: none; }
+.hero h1 .wi { --wd: 250ms; }
+.page-hero h1 .wi { --wd: 300ms; }
+
+/* home hero entrance */
+.js .hero :is(.eyebrow, .lead, .btn-row, .hero-points), .js .hero h1:not(.is-split) { opacity: 0; transform: translateY(26px); }
+.js.is-loaded .hero :is(.eyebrow, .lead, .btn-row, .hero-points), .js.is-loaded .hero h1:not(.is-split) { animation: riseIn 1s var(--ease-out) forwards; }
+.js.is-loaded .hero .eyebrow { animation-delay: .1s; }
+.js.is-loaded .hero h1:not(.is-split) { animation-delay: .25s; }
+.js.is-loaded .hero .lead { animation-delay: .6s; }
+.js.is-loaded .hero .btn-row { animation-delay: .75s; }
+.js.is-loaded .hero .hero-points { animation-delay: .9s; }
+.js .hero-highlights li { opacity: 0; transform: translateX(46px); }
+.js.is-loaded .hero-highlights li { animation: slideIn 1.1s var(--ease-out) forwards; }
+.js.is-loaded .hero-highlights li:nth-child(1) { animation-delay: .45s; }
+.js.is-loaded .hero-highlights li:nth-child(2) { animation-delay: .57s; }
+.js.is-loaded .hero-highlights li:nth-child(3) { animation-delay: .69s; }
+.js.is-loaded .hero-highlights li:nth-child(4) { animation-delay: .81s; }
+@keyframes riseIn { to { opacity: 1; transform: none; } }
+@keyframes slideIn { to { opacity: 1; transform: none; } }
+
+/* gold underline that draws under "in Pakistan" */
+.hero h1 .accent { position: relative; z-index: 0; width: fit-content; }
+.hero h1 .accent::after { content: ""; position: absolute; left: 0; right: 0; bottom: .04em; height: .14em; border-radius: 1em; background: linear-gradient(90deg, rgba(197, 155, 39, .5), rgba(229, 186, 66, .3)); transform: scaleX(0); transform-origin: 0 50%; z-index: -1; }
+.js.is-loaded .hero h1 .accent::after { animation: drawX 1.1s var(--ease-io) 1.05s forwards; }
+html:not(.js) .hero h1 .accent::after { transform: none; }
+@keyframes drawX { to { transform: scaleX(1); } }
+
+/* threads draw in, then breathe */
+.hero-threads path { stroke-dasharray: 1700; stroke-dashoffset: 1700; transform-box: fill-box; transform-origin: center; }
+.js.is-loaded .hero-threads path { animation: drawLine 2.6s var(--ease-io) .3s forwards, breathe 7s ease-in-out 3s infinite alternate; }
+.js.is-loaded .hero-threads path:nth-child(2) { animation-delay: .5s, 3.4s; animation-duration: 2.6s, 9s; }
+.js.is-loaded .hero-threads path:nth-child(3) { animation-delay: .7s, 3.8s; animation-duration: 2.6s, 11s; }
+html:not(.js) .hero-threads path { stroke-dashoffset: 0; }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes breathe { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-10px) scaleY(1.12); } }
+
+/* glow drifts, spotlight follows the pointer */
+.hero::after, .page-hero::after { animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-8%, 10%, 0) scale(1.15); } }
+.hero, .page-hero { --mx: 70%; --my: 30%; }
+.spot { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(520px circle at var(--mx) var(--my), rgba(197, 155, 39, .15), transparent 62%); opacity: 0; transition: opacity .6s; }
+.hero:hover .spot, .page-hero:hover .spot { opacity: 1; }
+
+/* hero service list */
+.hero-highlights li { transition: transform .4s var(--ease-out); }
+.hero-highlights li:hover { transform: translateX(-6px); }
+.hero-highlights .hl-icon { position: relative; transition: background-color .35s, color .35s, transform .5s var(--ease-out); }
+.hero-highlights .hl-icon::after { content: ""; position: absolute; inset: -6px; border-radius: 16px; border: 1px dashed rgba(197, 155, 39, .55); opacity: 0; transform: scale(.8) rotate(-20deg); transition: opacity .35s, transform .6s var(--ease-out); }
+.hero-highlights li:hover .hl-icon { background: var(--teal); color: #fff; transform: rotate(-8deg) scale(1.06); }
+.hero-highlights li:hover .hl-icon::after { opacity: 1; transform: none; }
+
+/* inner page hero entrance */
+.js .page-hero :is(.crumbs, .eyebrow, .lead, .btn-row), .js .page-hero h1:not(.is-split) { opacity: 0; transform: translateY(22px); }
+.js.is-loaded .page-hero :is(.crumbs, .eyebrow, .lead, .btn-row), .js.is-loaded .page-hero h1:not(.is-split) { animation: riseIn .95s var(--ease-out) forwards; }
+.js.is-loaded .page-hero .crumbs { animation-delay: .05s; }
+.js.is-loaded .page-hero .eyebrow { animation-delay: .15s; }
+.js.is-loaded .page-hero h1:not(.is-split) { animation-delay: .3s; }
+.js.is-loaded .page-hero .lead { animation-delay: .55s; }
+.js.is-loaded .page-hero .btn-row { animation-delay: .7s; }
+.js .page-hero .icon-tile { opacity: 0; transform: scale(.5) rotate(-18deg); }
+.js.is-loaded .page-hero .icon-tile { animation: popIn 1s var(--ease-out) .2s forwards; }
+@keyframes popIn { 60% { opacity: 1; transform: scale(1.08) rotate(4deg); } to { opacity: 1; transform: none; } }
+
+/* eyebrow rule grows in */
+.js .eyebrow::before { width: 0; transition: width .9s var(--ease-io) .35s; }
+.js .is-in .eyebrow::before, .js .is-in.eyebrow::before, .js.is-loaded :is(.hero, .page-hero) .eyebrow::before { width: 28px; }
+
+/* richer scroll reveal */
+.js .reveal { transform: translateY(40px) scale(.985); filter: blur(6px); transition: opacity .9s var(--ease), transform 1.1s var(--ease-out), filter .9s var(--ease); transition-delay: var(--d, 0ms); }
+.js .reveal.is-in { transform: none; filter: none; }
+
+/* cards: 3D tilt with glare (pointer devices), lift otherwise */
+.card { overflow: hidden; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(229, 186, 66, .2), transparent 55%); opacity: 0; transition: opacity .4s; }
+.card:hover::after { opacity: 1; }
+.card.is-tilting { transition: transform .12s linear, box-shadow .3s, border-color .2s, opacity .9s, filter .9s; box-shadow: 0 30px 60px rgba(80, 10, 19, .12); border-color: #EBDDB0; }
+.card .icon-tile { transition: transform .5s var(--ease-out), background-color .3s, color .3s; }
+.card:hover .icon-tile { transform: rotate(-6deg) scale(1.1); background: var(--teal); color: #fff; }
+
+/* steps: gold rail draws along the top, number pops */
+.steps li { position: relative; overflow: hidden; transition: transform .4s var(--ease-out), box-shadow .4s, border-color .3s, opacity .9s var(--ease), filter .9s var(--ease); }
+.js .steps li.reveal { transition: opacity .9s var(--ease), transform 1.1s var(--ease-out), filter .9s var(--ease), box-shadow .4s, border-color .3s; transition-delay: var(--d, 0ms); }
+.js .steps li.reveal.is-in:hover { transition-delay: 0ms; }
+.steps li::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--teal), var(--navy)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s var(--ease-io); transition-delay: calc(var(--d, 0ms) + .3s); }
+.js .steps li.is-in::after, html:not(.js) .steps li::after { transform: scaleX(1); }
+.steps li::before { transition: transform .45s var(--ease-out), color .3s; transform-origin: 0 100%; }
+.steps li:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: #EBDDB0; }
+.steps li:hover::before { transform: scale(1.25) rotate(-6deg); color: var(--navy); }
+
+/* strengths icons bounce */
+.strengths li .icon { transition: transform .5s var(--ease-out); }
+.strengths li:hover .icon { transform: translateY(-4px) rotate(-10deg) scale(1.12); }
+
+/* stat card floats gently once revealed */
+.js .stat-card.is-in { animation: floaty 6s ease-in-out 1.2s infinite; }
+@keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+
+/* buttons: light sweep + magnetic pull (JS sets --tx/--ty) */
+.btn { position: relative; overflow: hidden; isolation: isolate; translate: var(--tx, 0) var(--ty, 0); transition: transform .25s var(--ease), translate .35s var(--ease-out), background-color .2s, border-color .2s, color .2s, box-shadow .25s; }
+.btn::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; z-index: -1; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg); transition: left .8s var(--ease-out); pointer-events: none; }
+.btn:hover::after { left: 140%; }
+.btn:hover .icon--arrow { transform: translateX(4px); }
+
+/* WhatsApp: soft ripple */
+.wa-float::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #1F9E55; animation: ripple 2.8s ease-out infinite; pointer-events: none; }
+@keyframes ripple { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+
+/* back to top with scroll ring */
+.totop { position: fixed; right: 24px; bottom: 86px; z-index: 89; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--navy); box-shadow: var(--shadow); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(16px) scale(.8); transition: opacity .35s, transform .45s var(--ease-out), visibility 0s .35s, background-color .2s, color .2s; }
+.totop.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.totop:hover { background: var(--navy); color: #fff; }
+.totop .icon { position: relative; width: 20px; height: 20px; transition: transform .3s var(--ease-out); }
+.totop:hover .icon { transform: translateY(-3px); }
+.tt-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.tt-ring circle { fill: none; stroke: var(--line); stroke-width: 2.5; }
+.tt-ring .tt-prog { stroke: var(--teal); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: var(--p, 100); }
+
+/* trailing cursor ring (fine pointers only, created by JS) */
+.cursor { position: fixed; top: 0; left: 0; z-index: 9997; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid rgba(197, 155, 39, .8); border-radius: 50%; pointer-events: none; opacity: 0; transition: width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out), background-color .3s, border-color .3s, opacity .3s; will-change: transform; }
+.cursor.is-on { opacity: 1; }
+.cursor.is-hover { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(197, 155, 39, .12); border-color: rgba(80, 10, 19, .35); }
+.cursor.is-down { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.cursor-dot { position: fixed; top: 0; left: 0; z-index: 9997; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--navy); pointer-events: none; opacity: 0; transition: opacity .3s; }
+.cursor-dot.is-on { opacity: 1; }
+
+@media (max-width: 760px) {
+  .totop { right: 16px; bottom: 74px; width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wi { transform: none !important; }
+  .js .hero :is(.eyebrow, .lead, .btn-row, .hero-points, h1), .js .hero-highlights li,
+  .js .page-hero :is(.crumbs, .eyebrow, .lead, .btn-row, h1, .icon-tile) { opacity: 1 !important; transform: none !important; }
+  .hero-threads path { stroke-dashoffset: 0 !important; }
+  .hero h1 .accent::after, .steps li::after { transform: none !important; }
+  .js .eyebrow::before { width: 28px; }
+  .js .reveal { filter: none; }
+  .cursor, .cursor-dot { display: none; }
+}
+
+/* ---------- Watermark hero photos ---------- */
+.hero-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 64%; z-index: -1; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 30%, #000 70%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .55) 30%, #000 70%); }
+.hero-photo img { position: absolute; inset: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; opacity: 0; mix-blend-mode: multiply;
+  filter: grayscale(.45) sepia(.4) saturate(.85) contrast(.92) brightness(1.06); transition: opacity 1.8s ease; will-change: transform, opacity; }
+.hero-photo img.on { opacity: .26; }
+.hero .hero-photo img.on { opacity: .16; }
+.js .hero-photo { opacity: 0; transition: opacity 1.6s ease .2s; }
+.js.is-loaded .hero-photo, html:not(.js) .hero-photo { opacity: 1; }
+.js.is-loaded .hero-photo img.on { animation: kenburns 9s ease-out forwards; }
+.js.is-loaded .hero-photo img.on:nth-child(even) { animation-name: kenburns2; }
+@keyframes kenburns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-2%, -1.5%, 0); } }
+@keyframes kenburns2 { from { transform: scale(1.12) translate3d(2%, 1%, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
+.hero-photo-par { will-change: transform; }
+
+@media (max-width: 760px) {
+  .hero-photo { width: 100%; top: auto; height: 70%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .6) 45%, #000 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .6) 45%, #000 100%); }
+  .hero-photo img.on, .hero .hero-photo img.on { opacity: .16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo img.on { animation: none !important; }
+}

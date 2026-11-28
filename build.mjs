@@ -110,7 +110,7 @@ const strip = (s) => s.replace(/&amp;/g, '&').replace(/&rsquo;/g, '’').replace
 /* ---------- layout ---------- */
 // Language menu. Pages are written in English; other languages are machine
 // translated in the browser (Google Translate), switched from the header.
-const LANGS = [['en', 'English', 'US'], ['de', 'German', 'DE'], ['fr', 'French', 'FR'], ['zh-CN', 'Chinese', 'CN'], ['es', 'Spanish', 'ES'], ['nl', 'Nederlands', 'NL'], ['fi', 'Suomi', 'FI'], ['tr', 'Türkçe', 'TR'], ['el', 'Ελληνικά', 'GR'], ['ro', 'Română', 'RO']];
+const LANGS = [['en', 'English', 'EN'], ['de', 'German', 'DE'], ['fr', 'French', 'FR'], ['zh-CN', 'Chinese', 'CN'], ['es', 'Spanish', 'ES'], ['nl', 'Nederlands', 'NL'], ['fi', 'Suomi', 'FI'], ['tr', 'Türkçe', 'TR'], ['el', 'Ελληνικά', 'GR'], ['ro', 'Română', 'RO']];
 const langSwitch = `<details class="lang notranslate" translate="no">
         <summary aria-label="Choose language">${icon('globe')}<span data-lang-current>EN</span>${icon('chevron')}</summary>
         <ul class="lang-menu">${LANGS.map(([code, name, short]) => `<li><button type="button" data-lang="${code}" data-short="${short}" lang="${code}"><span class="lang-code">${short}</span><span class="lang-name">${name}</span>${icon('check', 'lang-tick')}</button></li>`).join('')}</ul>
@@ -234,7 +234,89 @@ const titleCaseHtml = (html) => html
   .replace(/<ul class="(chips|checks[^"]*|hero-points)">([\s\S]*?)<\/ul>/g, (m, cls, inner) => `<ul class="${cls}">${inner.replace(/<li>([\s\S]*?)<\/li>/g, (x, t) => `<li>${titleInner(t)}</li>`)}</ul>`)
   .replace(/<(a|span|button)(\s[^>]*class="[^"]*\b(?:btn|link-arrow)\b[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attrs, inner) => `<${tag}${attrs}>${titleInner(inner)}</${tag}>`);
 
+/* Preloader + page veil. CSS is inline so it paints before the stylesheet
+   arrives. main.js runs the 0-100 count (first visit ~1.2 s, later pages in the
+   same session ~0.4 s), then lifts the curtain. The inline head script is a 4 s
+   safety net if main.js never runs. */
+const PRELOAD_CSS = `<style>
+html{background:#FAF6EF}
+body.lock{overflow:hidden}
+#preload{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 100% at 50% 0%,#FFFDF8 0%,#FAF6EF 52%,#F3E7D3 100%);transition:transform 1s cubic-bezier(.76,0,.24,1) .2s,border-radius 1s cubic-bezier(.76,0,.24,1) .2s,visibility 0s 1.3s;will-change:transform}
+#preload.done{transform:translateY(-104%);border-radius:0 0 50% 50%/0 0 14vh 14vh;visibility:hidden}
+.pl-box{display:grid;justify-items:center;gap:24px;padding:20px;font-family:Inter,"Segoe UI",system-ui,sans-serif;transition:opacity .35s ease,transform .5s cubic-bezier(.76,0,.24,1)}
+#preload.done .pl-box{opacity:0;transform:translateY(-40px) scale(.96)}
+.pl-mark{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.pl-mark .disc{position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 18px 50px rgba(80,10,19,.14)}
+.pl-mark img{position:relative;width:92px;height:auto;animation:plPulse 2.2s cubic-bezier(.22,.8,.28,1) infinite}
+.pl-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pl-ring circle{fill:none;stroke-width:3}
+.pl-track{stroke:rgba(80,10,19,.08)}
+.pl-prog{stroke:url(#plGrad);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.pl-orbit{position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(197,155,39,.45);animation:plSpin 9s linear infinite}
+.pl-orbit::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#C59B27;box-shadow:0 0 12px #C59B27}
+.pl-name{font-size:1rem;font-weight:800;letter-spacing:.34em;color:#500A13;text-align:center;line-height:1.4;animation:plTrack 1.1s cubic-bezier(.22,.8,.28,1) both}
+.pl-sub{margin-top:6px;font-size:.62rem;font-weight:700;letter-spacing:.28em;color:#9A7212;text-transform:uppercase;text-align:center;line-height:1.3;animation:plFade .9s .25s ease both}
+.pl-count{font-size:.78rem;font-weight:700;letter-spacing:.18em;color:#500A13;font-variant-numeric:tabular-nums;animation:plFade .6s .35s ease both}
+#preload.pl-quick .pl-text,#preload.pl-quick .pl-count{display:none}
+#veil{position:fixed;inset:0;z-index:9998;pointer-events:none;background:#FAF6EF;transform:translateY(104%);border-radius:50% 50% 0 0/14vh 14vh 0 0;transition:transform .6s cubic-bezier(.76,0,.24,1),border-radius .6s cubic-bezier(.76,0,.24,1)}
+html.leaving #veil{transform:none;border-radius:0}
+@keyframes plSpin{to{transform:rotate(360deg)}}
+@keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes plTrack{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.34em;filter:none}}
+@keyframes plFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#preload *{animation:none!important}#preload,.pl-box{transition:opacity .3s,visibility 0s .3s}#preload.done{transform:none;opacity:0}}
+</style>
+<noscript><style>#preload{display:none!important}body.lock{overflow:auto!important}</style></noscript>`;
+const PRELOADER = `<div id="preload" role="status" aria-label="Loading MK Textile Service">
+  <div class="pl-box">
+    <div class="pl-mark">
+      <span class="pl-orbit"></span>
+      <svg class="pl-ring" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="plGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C59B27"/><stop offset="1" stop-color="#500A13"/></linearGradient></defs><circle class="pl-track" cx="75" cy="75" r="70"/><circle class="pl-prog" cx="75" cy="75" r="70" pathLength="100"/></svg>
+      <span class="disc"></span><img src="assets/img/logo-mark.png" width="439" height="192" alt="">
+    </div>
+    <div class="pl-text"><div class="pl-name" translate="no">MK TEXTILE SERVICE</div><div class="pl-sub">Inspection &amp; Factory Assessment</div></div>
+    <div class="pl-count" aria-hidden="true"><span data-pl-num>0</span>%</div>
+  </div>
+</div>
+<div id="veil" aria-hidden="true"></div>`;
+const TOTOP = `<button class="totop" type="button" aria-label="Back to top"><svg class="tt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="tt-prog" cx="24" cy="24" r="21" pathLength="100"/></svg><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>`;
+
+/* Watermark photos behind each hero (Unsplash, see assets/img/hero/SOURCES.txt).
+   Several photos crossfade; one sits still. Legal and thank-you pages have none. */
+const GARMENT_PHOTO = ['garment-rack'], FABRIC_PHOTO = ['fabric-rolls'], HOME_PHOTO = ['bed-linen'];
+const HERO_PHOTOS = {
+  'index.html': ['folded-fabric', 'garment-rack', 'fabric-rolls', 'bed-linen'],
+  'inspection-services.html': ['garment-rack', 'fabric-rolls', 'bed-linen', 'container-ship'],
+  'garment-inspection.html': GARMENT_PHOTO,
+  'fabric-material-inspection.html': FABRIC_PHOTO,
+  'home-textile-inspection.html': HOME_PHOTO,
+  'container-loading-unloading-inspection.html': ['container-ship'],
+  'factory-assessment.html': ['factory'],
+  'about.html': ['thread-spools'],
+  'sample-reports.html': ['folded-fabric'],
+  'knowledge-centre.html': ['measuring-tape'],
+  'contact.html': ['thread-spools'],
+  'guide-aql-garment-inspection.html': ['measuring-tape'],
+  'guide-common-garment-defects.html': GARMENT_PHOTO,
+  'guide-production-monitoring.html': ['factory'],
+  'guide-garment-inspection-categories.html': GARMENT_PHOTO,
+  'guide-socks-hosiery-inspection.html': ['thread-spools'],
+  'guide-four-point-fabric-inspection.html': FABRIC_PHOTO,
+  'guide-fabric-gsm-and-width.html': ['measuring-tape'],
+  'guide-fabric-shade-variation.html': ['folded-fabric'],
+  'guide-home-textile-inspection.html': HOME_PHOTO,
+  'guide-container-loading-unloading.html': ['container-ship'],
+  'guide-factory-assessment.html': ['factory'],
+};
+const heroPhoto = (names) => `<div class="hero-photo${names.length > 1 ? ' is-mix' : ''}" aria-hidden="true">${names.map((n, i) => `<img src="assets/img/hero/${n}-900.webp" srcset="assets/img/hero/${n}-900.webp 900w, assets/img/hero/${n}-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 62vw" width="1600" height="1066" alt="" decoding="async"${i ? ' loading="lazy"' : ''}${i === 0 ? ' class="on"' : ''}>`).join('')}</div>`;
+const withHeroPhoto = (file, body) => {
+  const names = HERO_PHOTOS[file];
+  if (!names) return body;
+  return body.replace(/<section class="(hero|page-hero)">/, (m) => `${m}\n    ${heroPhoto(names)}`);
+};
+
 function page({ file, title, description, body, jsonld, section, noindex }) {
+  body = withHeroPhoto(file, body);
   const canonical = SITE_URL ? `\n<link rel="canonical" href="${SITE_URL}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}">` : '';
   const ld = jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : '';
   const html = `<!doctype html>
@@ -255,17 +337,21 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"></noscript>
+${PRELOAD_CSS}
 <link rel="stylesheet" href="assets/css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){var p=document.getElementById('preload');if(p){p.classList.add('done');document.body.classList.remove('lock');document.documentElement.classList.add('is-loaded')}},4000)</script>
 <script src="assets/js/main.js" defer></script>${ld}
 </head>
-<body>
+<body class="lock">
+<div id="progress" aria-hidden="true"></div>
+${PRELOADER}
 ${header(file, section || file)}
 <main id="main">
 ${body}
 </main>
 ${footer}
 ${widget}
+${TOTOP}
 </body>
 </html>
 `;
@@ -539,7 +625,7 @@ page({
     <div class="container hero-grid">
       <div>
         <p class="eyebrow eyebrow--light">Independent third-party inspection</p>
-        <h1>Textile Inspection Services <span>in Pakistan</span></h1>
+        <h1>Textile Inspection Services <span class="accent">in Pakistan</span></h1>
         <p class="lead">Independent third-party inspection and factory assessment services supporting international buyers, brands and businesses in maintaining product quality and manufacturing standards in Pakistan.</p>
         <div class="btn-row">
           <a class="btn btn--teal" href="inspection-services.html">Our Services ${arrow}</a>
@@ -569,7 +655,7 @@ page({
         <a class="link-arrow" href="about.html">About the company ${arrow}</a>
       </div>
       <div class="stat-card reveal" style="--d:100ms">
-        <p class="stat">30+</p>
+        <p class="stat" data-count="30" data-suffix="+">30+</p>
         <p class="stat-label">Years of Industry Experience</p>
         <p>Independent inspections, honest findings, clear communication and dependable quality support.</p>
       </div>
@@ -930,7 +1016,7 @@ page({
       </div>
       <aside class="detail-aside">
         <div class="stat-card">
-          <p class="stat">30+</p>
+          <p class="stat" data-count="30" data-suffix="+">30+</p>
           <p class="stat-label">Years of Industry Experience</p>
         </div>
         <div class="aside-card">

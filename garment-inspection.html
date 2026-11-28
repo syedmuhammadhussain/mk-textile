@@ -17,12 +17,54 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"></noscript>
+<style>
+html{background:#FAF6EF}
+body.lock{overflow:hidden}
+#preload{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 100% at 50% 0%,#FFFDF8 0%,#FAF6EF 52%,#F3E7D3 100%);transition:transform 1s cubic-bezier(.76,0,.24,1) .2s,border-radius 1s cubic-bezier(.76,0,.24,1) .2s,visibility 0s 1.3s;will-change:transform}
+#preload.done{transform:translateY(-104%);border-radius:0 0 50% 50%/0 0 14vh 14vh;visibility:hidden}
+.pl-box{display:grid;justify-items:center;gap:24px;padding:20px;font-family:Inter,"Segoe UI",system-ui,sans-serif;transition:opacity .35s ease,transform .5s cubic-bezier(.76,0,.24,1)}
+#preload.done .pl-box{opacity:0;transform:translateY(-40px) scale(.96)}
+.pl-mark{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.pl-mark .disc{position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 18px 50px rgba(80,10,19,.14)}
+.pl-mark img{position:relative;width:92px;height:auto;animation:plPulse 2.2s cubic-bezier(.22,.8,.28,1) infinite}
+.pl-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pl-ring circle{fill:none;stroke-width:3}
+.pl-track{stroke:rgba(80,10,19,.08)}
+.pl-prog{stroke:url(#plGrad);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.pl-orbit{position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(197,155,39,.45);animation:plSpin 9s linear infinite}
+.pl-orbit::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#C59B27;box-shadow:0 0 12px #C59B27}
+.pl-name{font-size:1rem;font-weight:800;letter-spacing:.34em;color:#500A13;text-align:center;line-height:1.4;animation:plTrack 1.1s cubic-bezier(.22,.8,.28,1) both}
+.pl-sub{margin-top:6px;font-size:.62rem;font-weight:700;letter-spacing:.28em;color:#9A7212;text-transform:uppercase;text-align:center;line-height:1.3;animation:plFade .9s .25s ease both}
+.pl-count{font-size:.78rem;font-weight:700;letter-spacing:.18em;color:#500A13;font-variant-numeric:tabular-nums;animation:plFade .6s .35s ease both}
+#preload.pl-quick .pl-text,#preload.pl-quick .pl-count{display:none}
+#veil{position:fixed;inset:0;z-index:9998;pointer-events:none;background:#FAF6EF;transform:translateY(104%);border-radius:50% 50% 0 0/14vh 14vh 0 0;transition:transform .6s cubic-bezier(.76,0,.24,1),border-radius .6s cubic-bezier(.76,0,.24,1)}
+html.leaving #veil{transform:none;border-radius:0}
+@keyframes plSpin{to{transform:rotate(360deg)}}
+@keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes plTrack{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.34em;filter:none}}
+@keyframes plFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#preload *{animation:none!important}#preload,.pl-box{transition:opacity .3s,visibility 0s .3s}#preload.done{transform:none;opacity:0}}
+</style>
+<noscript><style>#preload{display:none!important}body.lock{overflow:auto!important}</style></noscript>
 <link rel="stylesheet" href="assets/css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){var p=document.getElementById('preload');if(p){p.classList.add('done');document.body.classList.remove('lock');document.documentElement.classList.add('is-loaded')}},4000)</script>
 <script src="assets/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Garment Inspection","serviceType":"Garment Inspection","description":"Third-party garment inspection in Pakistan for apparel, denim, knitwear, sportswear, socks and hosiery: initial and during production checks, production monitoring and final random inspection.","provider":{"@type":"Organization","name":"MK Textile Service","url":"https://mktextileservice.com/"},"areaServed":{"@type":"Country","name":"Pakistan"}}</script>
 </head>
-<body>
+<body class="lock">
+<div id="progress" aria-hidden="true"></div>
+<div id="preload" role="status" aria-label="Loading MK Textile Service">
+  <div class="pl-box">
+    <div class="pl-mark">
+      <span class="pl-orbit"></span>
+      <svg class="pl-ring" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="plGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C59B27"/><stop offset="1" stop-color="#500A13"/></linearGradient></defs><circle class="pl-track" cx="75" cy="75" r="70"/><circle class="pl-prog" cx="75" cy="75" r="70" pathLength="100"/></svg>
+      <span class="disc"></span><img src="assets/img/logo-mark.png" width="439" height="192" alt="">
+    </div>
+    <div class="pl-text"><div class="pl-name" translate="no">MK TEXTILE SERVICE</div><div class="pl-sub">Inspection &amp; Factory Assessment</div></div>
+    <div class="pl-count" aria-hidden="true"><span data-pl-num>0</span>%</div>
+  </div>
+</div>
+<div id="veil" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="container header-inner">
@@ -53,13 +95,14 @@
       <a class="btn btn--primary nav-cta" href="contact.html#enquiry">Get in Touch</a>
       <details class="lang notranslate" translate="no">
         <summary aria-label="Choose language"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span data-lang-current>EN</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <ul class="lang-menu"><li><button type="button" data-lang="en" data-short="US" lang="en"><span class="lang-code">US</span><span class="lang-name">English</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="de" data-short="DE" lang="de"><span class="lang-code">DE</span><span class="lang-name">German</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="fr" data-short="FR" lang="fr"><span class="lang-code">FR</span><span class="lang-name">French</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="zh-CN" data-short="CN" lang="zh-CN"><span class="lang-code">CN</span><span class="lang-name">Chinese</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="es" data-short="ES" lang="es"><span class="lang-code">ES</span><span class="lang-name">Spanish</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="nl" data-short="NL" lang="nl"><span class="lang-code">NL</span><span class="lang-name">Nederlands</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="fi" data-short="FI" lang="fi"><span class="lang-code">FI</span><span class="lang-name">Suomi</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="tr" data-short="TR" lang="tr"><span class="lang-code">TR</span><span class="lang-name">Türkçe</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="el" data-short="GR" lang="el"><span class="lang-code">GR</span><span class="lang-name">Ελληνικά</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="ro" data-short="RO" lang="ro"><span class="lang-code">RO</span><span class="lang-name">Română</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li></ul>
+        <ul class="lang-menu"><li><button type="button" data-lang="en" data-short="EN" lang="en"><span class="lang-code">EN</span><span class="lang-name">English</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="de" data-short="DE" lang="de"><span class="lang-code">DE</span><span class="lang-name">German</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="fr" data-short="FR" lang="fr"><span class="lang-code">FR</span><span class="lang-name">French</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="zh-CN" data-short="CN" lang="zh-CN"><span class="lang-code">CN</span><span class="lang-name">Chinese</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="es" data-short="ES" lang="es"><span class="lang-code">ES</span><span class="lang-name">Spanish</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="nl" data-short="NL" lang="nl"><span class="lang-code">NL</span><span class="lang-name">Nederlands</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="fi" data-short="FI" lang="fi"><span class="lang-code">FI</span><span class="lang-name">Suomi</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="tr" data-short="TR" lang="tr"><span class="lang-code">TR</span><span class="lang-name">Türkçe</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="el" data-short="GR" lang="el"><span class="lang-code">GR</span><span class="lang-name">Ελληνικά</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li><li><button type="button" data-lang="ro" data-short="RO" lang="ro"><span class="lang-code">RO</span><span class="lang-name">Română</span><svg class="icon lang-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></li></ul>
       </details>
     </nav>
   </div>
 </header>
 <main id="main">
 <section class="page-hero">
+    <div class="hero-photo" aria-hidden="true"><img src="assets/img/hero/garment-rack-900.webp" srcset="assets/img/hero/garment-rack-900.webp 900w, assets/img/hero/garment-rack-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 62vw" width="1600" height="1066" alt="" decoding="async" class="on"></div>
     <div class="container">
       <nav aria-label="Breadcrumb"><ol class="crumbs">
         <li><a href="index.html">Home</a></li>
@@ -183,5 +226,6 @@
   </div>
 </footer>
 <a class="wa-float" href="https://wa.me/923212308070" data-whatsapp aria-label="Chat with us on WhatsApp"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.29A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41"/></svg><span>WhatsApp</span></a>
+<button class="totop" type="button" aria-label="Back to top"><svg class="tt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="tt-prog" cx="24" cy="24" r="21" pathLength="100"/></svg><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
 </body>
 </html>
