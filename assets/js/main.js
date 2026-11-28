@@ -36,7 +36,7 @@
   }
   if (toggle) {
     toggle.addEventListener('click', function () { setNav(!root.classList.contains('nav-open')); });
-    window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setNav(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth >= 1180) setNav(false); });
   }
 
   /* Dropdown (click / touch; hover and focus are handled in CSS) */
@@ -51,7 +51,7 @@
   });
   doc.addEventListener('click', function (e) {
     $$('.has-sub.is-open').forEach(function (li) {
-      if (!li.contains(e.target) && window.innerWidth >= 1280) {
+      if (!li.contains(e.target) && window.innerWidth >= 1180) {
         li.classList.remove('is-open');
         var b = $('.sub-toggle', li);
         if (b) b.setAttribute('aria-expanded', 'false');

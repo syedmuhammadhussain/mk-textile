@@ -117,10 +117,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--nav-h); }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--navy); }
 .brand-mark { width: auto; height: 46px; flex: none; }
-/* Desktop header: full logo with wordmark, no side text. Below 1280px: mark + text. */
+/* Desktop header: full logo with wordmark, no side text. Below 1180px: mark + text. */
 .brand-logo { width: auto; height: 60px; flex: none; }
-@media (min-width: 1280px) { .site-header .brand-mark, .site-header .brand-text { display: none; } }
-@media (max-width: 1279px) { .brand-logo { display: none; } }
+@media (min-width: 1180px) { .site-header .brand-mark, .site-header .brand-text { display: none; } }
+@media (max-width: 1179px) { .brand-logo { display: none; } }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong { font-size: 1.02rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .brand-text small { font-size: .72rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
@@ -485,7 +485,7 @@ a.card > .card-rate { margin-top: 12px; }
 /* Responsive */
 @media (min-width: 1360px) { :root { --gutter: 32px; } }
 @media (max-width: 1339px) { .site-header .brand-text small { display: none; } }
-@media (max-width: 1279px) {
+@media (max-width: 1179px) {
   .nav-toggle { display: grid; }
   .site-nav {
     /* absolute, not fixed: the header's backdrop-filter makes it the containing block */
@@ -790,12 +790,12 @@ html:not(.js) .hero-threads path { stroke-dashoffset: 0; }
 .nav-login { min-height: 44px; padding: 10px 16px; font-size: .9rem; white-space: nowrap; gap: 8px; }
 .nav-login .icon { width: 17px; height: 17px; }
 .nav-login[aria-current="page"] { border-color: var(--navy); }
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1180px) and (max-width: 1439px) {
   .site-nav { gap: 10px; }
   .nav-list > li > a { padding: 10px 8px; font-size: .88rem; }
   .nav-cta, .nav-login { padding: 10px 14px; font-size: .86rem; }
 }
-@media (max-width: 1279px) {
+@media (max-width: 1179px) {
   .nav-login { min-height: 50px; }
 }
 

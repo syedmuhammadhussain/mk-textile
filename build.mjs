@@ -152,7 +152,6 @@ function header(active, section) {
       <ul class="nav-list">
         ${items}
       </ul>
-      <a class="btn btn--primary nav-cta" href="contact.html#enquiry"${active === 'contact.html' ? ' aria-current="page"' : ''}>Get in Touch</a>
       <a class="btn btn--outline nav-login" href="client-login.html"${active === 'client-login.html' ? ' aria-current="page"' : ''}>${icon('user')}Client Login</a>
       ${langSwitch}
     </nav>
