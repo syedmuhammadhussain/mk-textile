@@ -15,9 +15,6 @@ const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
 const PHONE = '+923202308768'; // WhatsApp
 const PHONE_DISPLAY = '+92 320 2308768';
-// Client Portal address (separate app, ../mk-portal). The Client Login form posts
-// here. Local testing uses the dev server; set the staging or live portal URL before publishing.
-const PORTAL_URL = 'http://localhost:5173'; // no trailing slash
 // Enquiry form delivery: FormSubmit emails each submission (with any attached
 // file) to this address. The first submission sends a one-time activation
 // email to the inbox; enquiries arrive once that link has been clicked.
@@ -1020,22 +1017,11 @@ page({
         </section>
       </div>
       <aside class="detail-aside">
-        <div class="aside-card login-card">
-          <h2>Sign In</h2>
-          <p>Use the email address and password sent to you by MK Textile Service.</p>
-          <form class="login-form" method="POST" action="${PORTAL_URL}/login">
-            <div class="field">
-              <label for="login-email">Email Address</label>
-              <input id="login-email" name="email" type="email" autocomplete="username" required>
-            </div>
-            <div class="field">
-              <label for="login-password">Password</label>
-              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-            </div>
-            <button class="btn btn--primary btn--block" type="submit">Sign In ${arrow}</button>
-          </form>
-          <p class="login-links"><a href="${PORTAL_URL}/forgot-password">Forgot your password?</a></p>
-          <p class="login-help">Need access or a report now? <a href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a></p>
+        <div class="aside-card">
+          <h2>Portal access</h2>
+          <p>Login details will be sent to each client once it opens. For a report you need now, contact us.</p>
+          <a class="btn btn--primary btn--block" href="${enquiry()}">Contact Us ${arrow}</a>
+          <a class="btn btn--outline btn--block" href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a>
         </div>
       </aside>
     </div>
