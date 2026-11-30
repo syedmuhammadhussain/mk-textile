@@ -894,3 +894,19 @@ html[dir="rtl"] [translate="no"] { direction: ltr; unicode-bidi: isolate; }
 @media (min-width: 1180px) { .site-header .brand-wide { display: none; } }
 .site-footer .brand-wide { height: 46px; }
 @media (max-width: 380px) { .site-header .brand-wide { height: 30px; } }
+
+/* ---------- Arabic and Chinese typography ----------
+   Inter has no Arabic or Chinese letters, so main.js loads IBM Plex Sans Arabic
+   or Noto Sans SC and adds .lang-ar / .lang-zh. Letter-spacing breaks joined
+   Arabic letters and neither script has capitals, so both are turned off;
+   lines are taller so dots and marks are not clipped. */
+html.lang-ar { --font: Inter, "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif; font-size: 106.25%; }
+html.lang-zh { --font: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+html.lang-ar *, html.lang-zh * { letter-spacing: 0 !important; text-transform: none !important; }
+html.lang-ar body { line-height: 1.85; }
+html.lang-zh body { line-height: 1.8; }
+html.lang-ar :is(h1, h2, h3, h4) { line-height: 1.45; font-weight: 700; }
+html.lang-zh :is(h1, h2, h3, h4) { line-height: 1.4; font-weight: 700; }
+html.lang-ar :is(p, li, dd, td) { line-height: 1.85; }
+html.lang-ar :is(.btn, .nav-list a, .eyebrow, .ticker li) { line-height: 1.5; }
+html.lang-ar .stat-card .stat, html.lang-zh .stat-card .stat { line-height: 1.15; }

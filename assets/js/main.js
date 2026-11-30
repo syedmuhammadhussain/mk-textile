@@ -336,6 +336,21 @@
   }
   /* Arabic reads right to left */
   if (currentLang === 'ar') { root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar'); root.classList.add('rtl'); }
+  /* Inter has no Arabic or Chinese letters. Load a matching Google Font only
+     when one of those languages is chosen, and switch on the script rules in
+     style.css (no letter-spacing or capitals, taller lines). */
+  var scriptFonts = {
+    ar: ['lang-ar', 'IBM+Plex+Sans+Arabic:wght@400;500;600;700'],
+    'zh-CN': ['lang-zh', 'Noto+Sans+SC:wght@400;500;700']
+  };
+  if (scriptFonts[currentLang]) {
+    root.classList.add(scriptFonts[currentLang][0]);
+    if (currentLang === 'zh-CN') root.setAttribute('lang', 'zh-CN');
+    var fl = doc.createElement('link');
+    fl.rel = 'stylesheet';
+    fl.href = 'https://fonts.googleapis.com/css2?family=' + scriptFonts[currentLang][1] + '&display=swap';
+    doc.head.appendChild(fl);
+  }
   if (currentLang !== 'en') {
     window.mkTranslateInit = function () {
       /* global google */
