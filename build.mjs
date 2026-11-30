@@ -20,6 +20,7 @@ const PHONE_DISPLAY = '+92 320 2308768';
 // email to the inbox; enquiries arrive once that link has been clicked.
 const FORM_ACTION = `https://formsubmit.co/${EMAIL}`;
 const WA_URL = `https://wa.me/${PHONE.replace(/\D/g, '')}`;
+const LINKEDIN_URL = 'https://www.linkedin.com/company/mk-textile-service/';
 // Client Portal sign-in. Staging for now; switch to the production portal address when it goes live.
 const PORTAL_URL = 'https://mk-portal-staging.mk-portal.workers.dev/login';
 
@@ -34,6 +35,7 @@ const ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
   shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
   bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
@@ -187,6 +189,7 @@ const footer = `<footer class="site-footer">
       <ul>
         <li><a href="mailto:${EMAIL}">${icon('mail')}<span translate="no">${EMAIL}</span></a></li>
         <li><a href="${WA_URL}" data-whatsapp>${icon('chat')}<span translate="no">WhatsApp ${PHONE_DISPLAY}</span></a></li>
+        <li><a href="${LINKEDIN_URL}" target="_blank" rel="noopener">${icon('linkedin')}<span>Follow us on LinkedIn</span></a></li>
         <li><span class="footer-line">${icon('pin')}Based in Karachi, Pakistan</span></li>
       </ul>
     </div>
@@ -331,6 +334,16 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <meta property="og:site_name" content="${SITE}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
+<meta property="og:url" content="${SITE_URL}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}">
+<meta property="og:image" content="${SITE_URL}/assets/img/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${SITE} logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${SITE_URL}/assets/img/og-image.jpg">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -649,6 +662,7 @@ page({
     address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' },
     logo: SITE_URL + '/assets/img/logo.png',
     image: SITE_URL + '/assets/img/logo.png',
+    sameAs: [LINKEDIN_URL],
     description: 'Independent third-party inspection and factory assessment services in Pakistan.',
     areaServed: { '@type': 'Country', name: 'Pakistan' },
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Inspection services', itemListElement: ALL.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: strip(s.name) } })) },
@@ -1204,6 +1218,10 @@ page({
         <div class="contact-item reveal">
           <span class="icon-tile">${icon('chat')}</span>
           <div><h3>WhatsApp</h3><p><a href="${WA_URL}" data-whatsapp translate="no">${PHONE_DISPLAY}</a></p><a class="link-arrow" href="${WA_URL}" data-whatsapp>Chat on WhatsApp ${arrow}</a></div>
+        </div>
+        <div class="contact-item reveal">
+          <span class="icon-tile">${icon('linkedin')}</span>
+          <div><h3>LinkedIn</h3><p translate="no">MK Textile Service</p><a class="link-arrow" href="${LINKEDIN_URL}" target="_blank" rel="noopener">Follow us on LinkedIn ${arrow}</a></div>
         </div>
         <div class="contact-item reveal">
           <span class="icon-tile">${icon('pin')}</span>
