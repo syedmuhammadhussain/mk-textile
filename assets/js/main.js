@@ -226,27 +226,6 @@
       });
       b.addEventListener('pointerleave', function () { b.style.removeProperty('--tx'); b.style.removeProperty('--ty'); });
     });
-
-    /* Trailing cursor ring */
-    var ring = doc.createElement('div'), dot = doc.createElement('div');
-    ring.className = 'cursor'; dot.className = 'cursor-dot';
-    ring.setAttribute('aria-hidden', 'true'); dot.setAttribute('aria-hidden', 'true');
-    doc.body.appendChild(ring); doc.body.appendChild(dot);
-    var mx = -100, my = -100, rx = -100, ry = -100;
-    window.addEventListener('pointermove', function (e) {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
-      ring.classList.add('is-on'); dot.classList.add('is-on');
-      ring.classList.toggle('is-hover', !!e.target.closest('a, button, summary, .card, input, select, textarea, label'));
-    }, { passive: true });
-    doc.addEventListener('pointerleave', function () { ring.classList.remove('is-on'); dot.classList.remove('is-on'); });
-    window.addEventListener('pointerdown', function () { ring.classList.add('is-down'); });
-    window.addEventListener('pointerup', function () { ring.classList.remove('is-down'); });
-    (function loop() {
-      rx += (mx - rx) * .18; ry += (my - ry) * .18;
-      ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
-      requestAnimationFrame(loop);
-    })();
   }
 
   /* Hero watermark photos: crossfade when there are several, drift on scroll */
