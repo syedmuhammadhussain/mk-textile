@@ -378,6 +378,107 @@ a.card:hover, .card--hover:hover { transform: translateY(-4px); box-shadow: var(
 .field .hint { font-size: .82rem; color: var(--muted); }
 .field input[type="file"] { min-height: 0; padding: 11px 13px; background: var(--bg-alt); border-style: dashed; cursor: pointer; }
 fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* ---------- Enquiry attachments: upload files OR share a link ----------
+   Two tabs, one active at a time. The drop zone is a <label>, so it must undo
+   the form's label styling (.field label) explicitly. */
+.att { gap: 10px; }
+.att-label { font-size: .88rem; font-weight: 600; color: var(--navy); }
+.att-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-self: start; padding: 4px; border-radius: 14px; background: var(--bg-alt); border: 1px solid var(--line); }
+.att-tab { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease); }
+.att-tab .icon { width: 17px; height: 17px; }
+.att-tab:hover { color: var(--navy); }
+.att-tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.att-tab.is-on { background: var(--navy); color: #fff; box-shadow: 0 8px 20px rgba(80, 10, 19, .22); }
+.att-cap { padding: 2px 8px; border-radius: 99px; background: rgba(80, 10, 19, .08); color: var(--navy); font-size: .68rem; font-weight: 700; letter-spacing: .05em; }
+.att-tab.is-on .att-cap { background: var(--teal); color: var(--navy-900, #2B0409); }
+.att-pane { display: none; }
+.att-pane.is-on { display: grid; gap: 10px; animation: att-in .32s var(--ease); }
+
+.att-info { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 11px 14px; border-radius: var(--r-sm); background: var(--teal-050); border: 1px solid #F1E2B6; color: #5E4A1A; font-size: .84rem; line-height: 1.55; }
+.att-info .icon { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--teal-600); }
+.att-info b { color: var(--navy); }
+
+.field .att-drop { position: relative; display: grid; justify-items: center; gap: 6px; padding: 30px 20px 24px; overflow: hidden; border: 1.5px dashed #D8C3A5; border-radius: var(--r); background: linear-gradient(180deg, #FFFDF8, var(--bg-alt)); color: var(--muted); font-size: .95rem; font-weight: 400; text-align: center; cursor: pointer; transition: border-color .24s var(--ease), background .24s var(--ease), box-shadow .24s var(--ease), transform .24s var(--ease); }
+.field .att-drop::before { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .3s; background: radial-gradient(420px 140px at var(--mx, 50%) var(--my, 50%), rgba(197, 155, 39, .2), transparent 70%); }
+.field .att-drop:hover { border-color: var(--teal); box-shadow: 0 12px 30px rgba(80, 10, 19, .08); }
+.field .att-drop:hover::before { opacity: 1; }
+.field .att-drop.is-drag { border-style: solid; border-color: var(--teal); background: #FDF5DF; transform: scale(1.012); box-shadow: 0 0 0 5px rgba(197, 155, 39, .18); }
+.att:has(.att-input:focus-visible) .att-drop { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(197, 155, 39, .2); }
+.att-badge { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 18px; background: linear-gradient(150deg, var(--navy), var(--navy-700)); color: #fff; box-shadow: 0 10px 24px rgba(80, 10, 19, .24), inset 0 1px 0 rgba(255, 255, 255, .18); transition: transform .32s cubic-bezier(.2, 1.3, .4, 1), box-shadow .32s; }
+.att-badge .icon { width: 26px; height: 26px; stroke-width: 1.9; }
+.att-drop:hover .att-badge { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(80, 10, 19, .3); }
+.att-drop.is-drag .att-badge { transform: translateY(-6px) scale(1.06); background: linear-gradient(150deg, var(--teal), #A9821C); }
+.att-drop:hover .att-badge .icon path:last-child { animation: att-bob 1.1s ease-in-out infinite; }
+.att-copy { position: relative; display: grid; gap: 3px; }
+.att-copy b { color: var(--navy); font-size: 1.02rem; font-weight: 700; }
+.att-copy em { font-style: normal; font-size: .88rem; }
+.att-copy u { color: var(--teal-600); font-weight: 600; text-decoration: none; border-bottom: 1px dashed currentColor; padding-bottom: 1px; }
+.att-formats { position: relative; margin-top: 8px; padding: 5px 12px; border-radius: 99px; background: #fff; border: 1px solid var(--line); color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .07em; }
+/* Once files are in, the zone shrinks to an "add more" row. */
+.field .att-drop.has-files { grid-template-columns: auto 1fr; justify-items: start; gap: 4px 14px; padding: 14px 16px; text-align: start; }
+.att-drop.has-files .att-badge { width: 42px; height: 42px; margin: 0; border-radius: 13px; }
+.att-drop.has-files .att-badge .icon { width: 20px; height: 20px; }
+.att-drop.has-files .att-formats { display: none; }
+.att-drop.has-files .att-copy b { font-size: .92rem; }
+.att-drop.has-files .att-copy em { font-size: .82rem; }
+.att-drop.is-full { pointer-events: none; opacity: .55; }
+.field .att-input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.field.no-move .att-input { position: static; width: 100%; height: auto; min-height: 50px; padding: 11px 13px; border: 1.5px dashed #D8C3A5; opacity: 1; clip-path: none; }
+.field.no-move .att-drop { display: none; }
+
+.att-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.att-file { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border: 1px solid #CFE7D8; border-radius: var(--r-sm); background: #F5FBF7; animation: att-in .3s var(--ease); }
+.att-file.is-bad { border-color: #F0C4BE; background: #FDF5F4; }
+.att-file.is-warn { border-color: #F2D7A8; background: #FFF8EC; }
+.att-file.is-warn .att-type { border-color: #E8C07A; color: #A76A0C; }
+.att-file.is-warn .att-type::after { background: #E8C07A; }
+.att-file.is-warn .att-meta span { color: #A76A0C; }
+.att-type { position: relative; display: grid; place-items: center; width: 40px; height: 48px; border-radius: 7px; background: #fff; border: 1px solid #A9D6BA; color: #1F7A47; font-size: .58rem; font-weight: 800; letter-spacing: .05em; }
+.att-type::after { content: ""; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-radius: 0 7px 0 6px; background: #A9D6BA; }
+.att-file.is-bad .att-type { border-color: #EBA59C; color: var(--danger); }
+.att-file.is-bad .att-type::after { background: #EBA59C; }
+.att-meta { display: grid; gap: 2px; min-width: 0; }
+.att-meta b { overflow: hidden; color: var(--ink); font-size: .9rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.att-meta span { color: #3C7A55; font-size: .8rem; }
+.att-file.is-bad .att-meta span { color: var(--danger); }
+.att-remove { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--muted); cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .25s var(--ease); }
+.att-remove .icon { width: 16px; height: 16px; }
+.att-remove:hover, .att-remove:focus-visible { background: var(--danger); border-color: var(--danger); color: #fff; transform: rotate(90deg); outline: 0; }
+
+.att-meter { display: flex; align-items: center; gap: 12px; }
+.att-bar { flex: 1; height: 6px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.att-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: #2E9E5E; transition: width .5s cubic-bezier(.2, 1, .3, 1), background .3s; }
+.att-meter span:last-child { flex: none; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.att-meter.is-warn .att-bar i { background: #E08A1E; }
+.att-meter.is-over .att-bar i { background: var(--danger); }
+.att-meter.is-over span:last-child { color: var(--danger); }
+
+.att-error { margin: 0; color: var(--danger); font-size: .84rem; }
+.att-switch { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; animation: att-in .3s var(--ease); }
+.att-switch:hover { background: var(--navy-700); }
+.att-switch[hidden] { display: none; }
+.att-switch .icon { width: 16px; height: 16px; }
+.att-note { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+.att-linkbox { position: relative; }
+.att-linkbox .icon { position: absolute; left: 15px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--teal-600); pointer-events: none; }
+.field .att-linkbox input { width: 100%; padding-left: 44px; }
+.att-pane.is-invalid .att-linkbox input { border-color: var(--danger); }
+
+@keyframes att-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes att-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (max-width: 520px) {
+  .att-tabs { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; }
+  .att-tab { justify-content: center; padding: 10px 8px; font-size: .82rem; }
+  .att-cap { display: none; }
+  .field .att-drop { padding: 24px 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .att-pane.is-on, .att-file, .att-switch { animation: none; }
+  .att-drop:hover .att-badge .icon path:last-child { animation: none; }
+}
+
 .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 4px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--bg-alt); }
 .check-grid label { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; font-size: .9rem; color: var(--ink); cursor: pointer; }
 .check-grid input { width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--teal-600); flex: none; }

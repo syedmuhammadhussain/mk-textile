@@ -28,6 +28,8 @@ const ICONS = {
   chevron: '<path d="m6 9 6 6 6-6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  upload: '<path d="M20 16.5A3.5 3.5 0 0 0 17.5 10h-.8A6 6 0 1 0 5 15.6"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
@@ -1235,7 +1237,37 @@ page({
             ${field('f-date', 'Preferred Inspection Date', '<input id="f-date" name="Preferred inspection date" type="date">')}
             ${field('f-duration', 'Expected Inspection Duration (if known)', '<input id="f-duration" name="Expected inspection duration" type="text" placeholder="e.g. 1 man-day">', { full: true })}
             ${field('f-message', 'Requirements / Instructions', '<textarea id="f-message" name="Requirements / instructions"></textarea>', { full: true })}
-            ${field('f-file', 'File Attachment', '<input id="f-file" name="attachment" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">', { full: true, hint: 'PDF, Word, Excel, image or ZIP, up to 10 MB. For example a specification, tech pack or order sheet.', error: 'This file is larger than 10 MB. Please attach a smaller file.' })}
+            <div class="field field--full att" data-uploader>
+              <span class="att-label" id="att-label">File Attachments <span class="opt">(optional)</span></span>
+              <div class="att-tabs" role="tablist" aria-labelledby="att-label">
+                <button type="button" class="att-tab is-on" data-att="file" role="tab" aria-selected="true" aria-controls="att-file" id="att-tab-file">${icon('upload')}Upload files <span class="att-cap">10 MB</span></button>
+                <button type="button" class="att-tab" data-att="link" role="tab" aria-selected="false" aria-controls="att-link" id="att-tab-link">${icon('link')}Share a link</button>
+              </div>
+
+              <div class="att-pane is-on" id="att-file" data-att-pane="file" role="tabpanel" aria-labelledby="att-tab-file">
+                <p class="att-info">${icon('info')}<span><b>Up to 5 files, 10 MB in total.</b> PDF, Word, Excel, image or ZIP. For anything larger, use <b>Share a link</b>.</span></p>
+                <label class="att-drop" for="f-file" data-drop>
+                  <span class="att-badge">${icon('upload')}</span>
+                  <span class="att-copy">
+                    <b data-drop-title>Drop your files here</b>
+                    <em>or <u>browse from your device</u></em>
+                  </span>
+                  <span class="att-formats">PDF &middot; DOCX &middot; XLSX &middot; JPG &middot; PNG &middot; ZIP</span>
+                </label>
+                <input id="f-file" class="att-input" name="attachment" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">
+                <ul class="att-list" data-file-list hidden></ul>
+                <div class="att-meter" data-file-meter hidden><span class="att-bar"><i></i></span><span data-file-meter-text></span></div>
+                <p class="att-error" data-file-error role="alert" hidden></p>
+                <button type="button" class="att-switch" data-att-switch hidden>Share a link instead ${arrow}</button>
+                <p class="att-note">Files are attached to the enquiry email, for example a specification, tech pack or order sheet.</p>
+              </div>
+
+              <div class="att-pane" id="att-link" data-att-pane="link" role="tabpanel" aria-labelledby="att-tab-link">
+                <div class="att-linkbox" dir="ltr">${icon('link')}<input id="f-link" name="File link" type="url" inputmode="url" placeholder="https://drive.google.com/..." autocomplete="off" aria-label="File link" aria-describedby="att-link-note"></div>
+                <p class="att-error" data-link-error role="alert" hidden>Please enter a full link starting with https://</p>
+                <p class="att-note" id="att-link-note">A Google Drive, Dropbox, OneDrive or WeTransfer link. Best for large files: please make sure anyone with the link can open it.</p>
+              </div>
+            </div>
             <div class="hp" aria-hidden="true">
               <label for="f-website">Leave this field empty</label>
               <input id="f-website" name="_honey" type="text" tabindex="-1" autocomplete="off">
@@ -1267,7 +1299,7 @@ const legalPage = (file, h1, lead, parts) => page({
 });
 
 legalPage('privacy-policy.html', 'Privacy Policy', 'How MK Textile Service handles the information you send through this website.', [
-  ['Information we collect', `<p>When you send an enquiry, we receive the details you enter in the form: your name, company name, email address, country, the service required, the factory or inspection city, and any product type, style or order reference, quantity, preferred date, expected duration, instructions and file you provide.</p>`],
+  ['Information we collect', `<p>When you send an enquiry, we receive the details you enter in the form: your name, company name, email address, country, the service required, the factory or inspection city, and any product type, style or order reference, quantity, preferred date, expected duration, instructions, files and file links you provide.</p>`],
   ['How we use it', `<p>We use these details only to review your requirements, respond to your enquiry, send an acknowledgement with your enquiry reference and prepare a quotation. We do not ask for information we do not need for these purposes.</p>`],
   ['Who receives it', `<p>Enquiry details are received by MK Textile Service. Service providers that support the website, such as hosting and email, may process the data on our behalf. Enquiries and attached files are delivered to our inbox by email through the form service FormSubmit, which also sends the acknowledgement to the email address you enter. This website loads its typeface from Google Fonts.</p>`],
   ['Cookies and analytics', `<p>This website does not currently use analytics or marketing cookies. If you choose a language other than English, the page is translated by Google Translate and a cookie remembers your choice. If optional cookies are introduced, a cookie preference banner will be shown first so that you can accept or reject them.</p>`],

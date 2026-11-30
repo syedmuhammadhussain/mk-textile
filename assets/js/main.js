@@ -8,7 +8,8 @@
     whatsapp: '923202308768',
     whatsappDisplay: '+92 320 2308768',
     email: 'info@mktextileservice.com',
-    maxFile: 10 * 1024 * 1024, // FormSubmit rejects attachments over 10 MB
+    maxFile: 10 * 1024 * 1024, // FormSubmit takes up to 10 MB of attachments in total
+    maxFiles: 5,
     whatsappMessage: 'Hello MK Textile Service, I would like to enquire about your inspection services.'
   };
 
@@ -359,7 +360,6 @@
   var form = $('#enquiry-form');
   if (form) {
     var service = form.elements['Service required'];
-    var fileInput = form.elements['attachment'];
     var status = $('.form-status', form);
     var btn = $('button[type="submit"]', form);
 
@@ -389,14 +389,182 @@
       status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
 
+    /* Attachments: upload files OR share a link, one at a time (two tabs).
+       Files: drag and drop or browse, up to 5, each removable, 10 MB in total
+       (FormSubmit's limit). The picker only collects files; on sending, each
+       file travels in its own field. Browsers without DataTransfer keep the
+       plain multiple-file input. */
+    var up = $('[data-uploader]', form);
+    var picker = $('#f-file', form);
+    var drop = $('[data-drop]', up);
+    var dropTitle = $('[data-drop-title]', up);
+    var list = $('[data-file-list]', up);
+    var meter = $('[data-file-meter]', up);
+    var fileErr = $('[data-file-error]', up);
+    var switchBtn = $('[data-att-switch]', up);
+    var link = form.elements['File link'];
+    var linkErr = $('[data-link-error]', up);
+    var linkPane = $('[data-att-pane="link"]', up);
+    var mode = 'file';
+    var files = [];
+    var ACCEPT = /\.(pdf|docx?|xlsx?|csv|jpe?g|png|webp|zip)$/i;
+    var canMove = (function () { try { return !!new DataTransfer(); } catch (e) { return false; } })();
+
+    var humanSize = function (n) {
+      return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1024 / 1024).toFixed(1) + ' MB';
+    };
+    var extOf = function (name) {
+      return name.indexOf('.') > -1 ? name.split('.').pop().slice(0, 4).toUpperCase() : 'FILE';
+    };
+    var total = function () { return files.reduce(function (n, f) { return n + f.size; }, 0); };
+    var showNote = function (text) {
+      fileErr.textContent = text;
+      fileErr.hidden = !text;
+    };
     var fileOk = function () {
-      var f = fileInput.files && fileInput.files[0];
-      var ok = !f || f.size <= CONFIG.maxFile;
-      fileInput.closest('.field').classList.toggle('is-invalid', !ok);
-      fileInput.setAttribute('aria-invalid', String(!ok));
+      var over = total() > CONFIG.maxFile;
+      switchBtn.hidden = !over;
+      picker.setAttribute('aria-invalid', String(over));
+      if (over) showNote('These files add up to ' + humanSize(total()) + ', over the 10 MB limit. Remove a file, or share a link instead.');
+      else if (fileErr.getAttribute('data-kind') !== 'skip') showNote('');
+      return !over;
+    };
+
+    var removeFile;
+    var render = function () {
+      list.innerHTML = '';
+      var overAll = total() > CONFIG.maxFile;
+      files.forEach(function (f, i) {
+        var bad = f.size > CONFIG.maxFile;
+        var li = doc.createElement('li');
+        li.className = 'att-file' + (bad ? ' is-bad' : overAll ? ' is-warn' : '');
+        li.innerHTML = '<span class="att-type" translate="no"></span><span class="att-meta"><b translate="no"></b><span></span></span>' +
+          '<button type="button" class="att-remove"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+        li.querySelector('.att-type').textContent = extOf(f.name);
+        li.querySelector('b').textContent = f.name;
+        li.querySelector('.att-meta span').textContent = humanSize(f.size) + (bad ? ' \u00b7 over 10 MB on its own' : overAll ? ' \u00b7 waiting: the total is over 10 MB' : ' \u00b7 ready to send');
+        var rm = li.querySelector('.att-remove');
+        rm.setAttribute('aria-label', 'Remove ' + f.name);
+        rm.title = 'Remove';
+        rm.addEventListener('click', function () { removeFile(i); });
+        list.appendChild(li);
+      });
+      var used = total(), pct = Math.min(100, Math.round(used / CONFIG.maxFile * 100));
+      list.hidden = meter.hidden = !files.length;
+      meter.classList.toggle('is-over', used > CONFIG.maxFile);
+      meter.classList.toggle('is-warn', used <= CONFIG.maxFile && pct >= 80);
+      $('i', meter).style.width = pct + '%';
+      $('[data-file-meter-text]', meter).textContent = files.length + (files.length === 1 ? ' file' : ' files') + ' \u00b7 ' + humanSize(used) + ' of 10 MB';
+      drop.classList.toggle('has-files', files.length > 0);
+      drop.classList.toggle('is-full', files.length >= CONFIG.maxFiles);
+      dropTitle.textContent = !files.length ? 'Drop your files here' : files.length >= CONFIG.maxFiles ? 'Maximum of ' + CONFIG.maxFiles + ' files reached' : 'Drop more files here';
+      fileOk();
+    };
+
+    var addFiles = function (incoming) {
+      var skipped = [];
+      Array.prototype.forEach.call(incoming || [], function (f) {
+        if (!ACCEPT.test(f.name)) { skipped.push(f.name + ' (file type not accepted)'); return; }
+        if (files.some(function (x) { return x.name === f.name && x.size === f.size && x.lastModified === f.lastModified; })) return;
+        if (files.length >= CONFIG.maxFiles) { skipped.push(f.name + ' (up to ' + CONFIG.maxFiles + ' files)'); return; }
+        files.push(f);
+      });
+      fileErr.setAttribute('data-kind', skipped.length ? 'skip' : '');
+      showNote(skipped.length ? 'Not added: ' + skipped.join(', ') + '.' : '');
+      render();
+    };
+
+    removeFile = function (i) {
+      files.splice(i, 1);
+      fileErr.setAttribute('data-kind', '');
+      showNote('');
+      render();
+      var next = list.querySelectorAll('.att-remove')[Math.min(i, files.length - 1)];
+      (next || picker).focus();
+    };
+    var clearFiles = function () {
+      files = [];
+      picker.value = '';
+      fileErr.setAttribute('data-kind', '');
+      showNote('');
+      render();
+    };
+
+    /* File link: optional, must be a full web address. */
+    var linkOk = function () {
+      if (mode !== 'link') return true;
+      var v = link.value.trim();
+      var ok = !v || /^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(v);
+      linkPane.classList.toggle('is-invalid', !ok);
+      linkErr.hidden = ok;
+      link.setAttribute('aria-invalid', String(!ok));
       return ok;
     };
-    fileInput.addEventListener('change', fileOk);
+    link.addEventListener('blur', function () {
+      var v = link.value.trim();
+      link.value = v && !/^[a-z]+:\/\//i.test(v) ? 'https://' + v : v;
+      if (link.value) linkOk();
+    });
+    link.addEventListener('input', function () { if (linkPane.classList.contains('is-invalid')) linkOk(); });
+
+    /* Tabs: whichever side is hidden does not travel with the enquiry. */
+    var tabs = $$('.att-tab', up);
+    var setMode = function (next, focusTab) {
+      mode = next;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-att') === next;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focusTab) t.focus();
+      });
+      $$('.att-pane', up).forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-att-pane') === next); });
+      if (next === 'link') clearFiles();
+      else { link.value = ''; linkPane.classList.remove('is-invalid'); linkErr.hidden = true; link.setAttribute('aria-invalid', 'false'); }
+    };
+    tabs.forEach(function (t, i) {
+      t.tabIndex = t.classList.contains('is-on') ? 0 : -1;
+      t.addEventListener('click', function () { if (t.getAttribute('data-att') !== mode) setMode(t.getAttribute('data-att')); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        setMode(tabs[(i + 1) % tabs.length].getAttribute('data-att'), true);
+      });
+    });
+    switchBtn.addEventListener('click', function () { setMode('link'); link.focus(); });
+
+    if (canMove) {
+      picker.removeAttribute('name'); // the files travel in their own fields when sending
+      picker.addEventListener('change', function () { addFiles(picker.files); picker.value = ''; });
+      drop.addEventListener('pointermove', function (e) {
+        var r = drop.getBoundingClientRect();
+        drop.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        drop.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-drag'); });
+      });
+      ['dragleave', 'dragend', 'drop'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { if (e.type !== 'dragleave' || !drop.contains(e.relatedTarget)) drop.classList.remove('is-drag'); });
+      });
+      drop.addEventListener('drop', function (e) { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
+      // A file dropped next to the box should not open in the browser and leave the form.
+      ['dragover', 'drop'].forEach(function (ev) {
+        window.addEventListener(ev, function (e) {
+          if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1 && !drop.contains(e.target)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'none';
+          }
+        });
+      });
+    } else {
+      up.classList.add('no-move');
+      picker.addEventListener('change', function () {
+        files = Array.prototype.slice.call(picker.files);
+        render();
+        $$('.att-remove', list).forEach(function (b) { b.hidden = true; });
+      });
+    }
 
     var validate = function () {
       var firstBad = null;
@@ -407,7 +575,8 @@
         input.setAttribute('aria-invalid', String(!ok));
         if (!ok && !firstBad) firstBad = input;
       });
-      if (!fileOk() && !firstBad) firstBad = fileInput;
+      if (!linkOk() && !firstBad) firstBad = link;
+      if (!fileOk() && !firstBad) firstBad = list.querySelector('.att-file.is-bad .att-remove') || switchBtn;
       if (firstBad) firstBad.focus();
       return !firstBad;
     };
@@ -424,6 +593,7 @@
     window.addEventListener('pageshow', function () {
       sending = false;
       btn.disabled = false;
+      $$('[data-sent-file]', form).forEach(function (el) { el.parentNode.removeChild(el); });
       $$('input:disabled, select:disabled, textarea:disabled', form).forEach(function (el) { el.disabled = false; });
     });
     form.addEventListener('submit', function (e) {
@@ -450,9 +620,22 @@
       btn.disabled = true;
       var done = function () { store.set('mk-last-enquiry', { fp: fp, ref: ref, t: Date.now() }); };
 
-      // A file can only travel with a normal form post.
-      if (fileInput.files && fileInput.files.length) {
-        say('info', 'Sending your enquiry and file...');
+      // Files can only travel with a normal form post: one field per file.
+      if (files.length && canMove) {
+        files.forEach(function (f, i) {
+          var dt = new DataTransfer();
+          dt.items.add(f);
+          var input = doc.createElement('input');
+          input.type = 'file';
+          input.name = 'Attachment ' + (i + 1);
+          input.hidden = true;
+          input.setAttribute('data-sent-file', '');
+          input.files = dt.files;
+          form.appendChild(input);
+        });
+      }
+      if (files.length) {
+        say('info', files.length > 1 ? 'Sending your enquiry and ' + files.length + ' files...' : 'Sending your enquiry and file...');
         done();
         // Leave empty optional fields out of the email.
         $$('input, select, textarea', form).forEach(function (el) {
@@ -479,6 +662,7 @@
       }).then(function () {
         done();
         form.reset();
+        setMode('file');
         say('success', 'Thank you. Your enquiry has been sent. Your reference is ' + ref + '. An acknowledgement has been sent to your email address, and we will reply with a quotation. This is not a booking confirmation.');
       }).catch(function () {
         say('error', 'Sorry, your enquiry could not be sent. Please try again, or email us at ' + CONFIG.email + '.');

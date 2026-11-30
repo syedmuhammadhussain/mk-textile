@@ -208,11 +208,36 @@ html.leaving #veil{transform:none;border-radius:0}
               <label for="f-message">Requirements / Instructions <span class="opt">(optional)</span></label>
               <textarea id="f-message" name="Requirements / instructions"></textarea>
             </div>
-            <div class="field field--full">
-              <label for="f-file">File Attachment <span class="opt">(optional)</span></label>
-              <input id="f-file" name="attachment" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">
-              <span class="hint">PDF, Word, Excel, image or ZIP, up to 10 MB. For example a specification, tech pack or order sheet.</span>
-              <span class="error">This file is larger than 10 MB. Please attach a smaller file.</span>
+            <div class="field field--full att" data-uploader>
+              <span class="att-label" id="att-label">File Attachments <span class="opt">(optional)</span></span>
+              <div class="att-tabs" role="tablist" aria-labelledby="att-label">
+                <button type="button" class="att-tab is-on" data-att="file" role="tab" aria-selected="true" aria-controls="att-file" id="att-tab-file"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16.5A3.5 3.5 0 0 0 17.5 10h-.8A6 6 0 1 0 5 15.6"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/></svg>Upload files <span class="att-cap">10 MB</span></button>
+                <button type="button" class="att-tab" data-att="link" role="tab" aria-selected="false" aria-controls="att-link" id="att-tab-link"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Share a link</button>
+              </div>
+
+              <div class="att-pane is-on" id="att-file" data-att-pane="file" role="tabpanel" aria-labelledby="att-tab-file">
+                <p class="att-info"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span><b>Up to 5 files, 10 MB in total.</b> PDF, Word, Excel, image or ZIP. For anything larger, use <b>Share a link</b>.</span></p>
+                <label class="att-drop" for="f-file" data-drop>
+                  <span class="att-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16.5A3.5 3.5 0 0 0 17.5 10h-.8A6 6 0 1 0 5 15.6"/><path d="M12 12v8"/><path d="m8.5 15.5 3.5-3.5 3.5 3.5"/></svg></span>
+                  <span class="att-copy">
+                    <b data-drop-title>Drop your files here</b>
+                    <em>or <u>browse from your device</u></em>
+                  </span>
+                  <span class="att-formats">PDF &middot; DOCX &middot; XLSX &middot; JPG &middot; PNG &middot; ZIP</span>
+                </label>
+                <input id="f-file" class="att-input" name="attachment" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.zip">
+                <ul class="att-list" data-file-list hidden></ul>
+                <div class="att-meter" data-file-meter hidden><span class="att-bar"><i></i></span><span data-file-meter-text></span></div>
+                <p class="att-error" data-file-error role="alert" hidden></p>
+                <button type="button" class="att-switch" data-att-switch hidden>Share a link instead <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                <p class="att-note">Files are attached to the enquiry email, for example a specification, tech pack or order sheet.</p>
+              </div>
+
+              <div class="att-pane" id="att-link" data-att-pane="link" role="tabpanel" aria-labelledby="att-tab-link">
+                <div class="att-linkbox" dir="ltr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><input id="f-link" name="File link" type="url" inputmode="url" placeholder="https://drive.google.com/..." autocomplete="off" aria-label="File link" aria-describedby="att-link-note"></div>
+                <p class="att-error" data-link-error role="alert" hidden>Please enter a full link starting with https://</p>
+                <p class="att-note" id="att-link-note">A Google Drive, Dropbox, OneDrive or WeTransfer link. Best for large files: please make sure anyone with the link can open it.</p>
+              </div>
             </div>
             <div class="hp" aria-hidden="true">
               <label for="f-website">Leave this field empty</label>
