@@ -20,6 +20,8 @@ const PHONE_DISPLAY = '+92 320 2308768';
 // email to the inbox; enquiries arrive once that link has been clicked.
 const FORM_ACTION = `https://formsubmit.co/${EMAIL}`;
 const WA_URL = `https://wa.me/${PHONE.replace(/\D/g, '')}`;
+// Client Portal sign-in. Staging for now; switch to the production portal address when it goes live.
+const PORTAL_URL = 'https://mk-portal-staging.mk-portal.workers.dev/login';
 
 /* ---------- icons (24px line icons) ---------- */
 const ICONS = {
@@ -1018,8 +1020,10 @@ page({
       <aside class="detail-aside">
         <div class="aside-card">
           <h2>Portal access</h2>
-          <p>Login details will be sent to each client once it opens. For a report you need now, contact us.</p>
-          <a class="btn btn--primary btn--block" href="${enquiry()}">Contact Us ${arrow}</a>
+          <p>Sign in with the email address and password set up for your account.</p>
+          <a class="btn btn--primary btn--block" href="${PORTAL_URL}">${icon('lock')}Sign in to Portal ${arrow}</a>
+          <p class="aside-sub">No account yet, or need a report now?</p>
+          <a class="btn btn--outline btn--block" href="${enquiry()}">Contact Us</a>
           <a class="btn btn--outline btn--block" href="${WA_URL}" data-whatsapp>Chat on WhatsApp</a>
         </div>
       </aside>

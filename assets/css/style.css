@@ -292,6 +292,7 @@ a.card:hover, .card--hover:hover { transform: translateY(-4px); box-shadow: var(
 .aside-card { padding: 26px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; box-shadow: var(--shadow); }
 .aside-card h2 { font-size: 1.15rem; margin-bottom: 8px; }
 .aside-card p { font-size: .92rem; color: var(--muted); }
+.aside-card .aside-sub { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: .86rem; }
 .aside-card .btn { margin-top: 12px; }
 .aside-card .btn:first-of-type { margin-top: 20px; }
 .aside-links { padding: 22px 26px; border-radius: var(--r); background: var(--bg-alt); }
