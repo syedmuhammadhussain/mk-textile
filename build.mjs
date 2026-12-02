@@ -80,7 +80,7 @@ const emblemWide = `<img class="brand-wide" src="assets/img/logo-landscape.png" 
 const emblemWideFoot = `<img class="brand-wide brand-mark--on-dark" src="assets/img/logo-landscape-light.png" width="1130" height="180" alt="" loading="lazy"><img class="brand-wide brand-mark--on-light" src="assets/img/logo-landscape.png" width="1130" height="180" alt="" loading="lazy">`;
 
 /* ---------- shared data ---------- */
-// The six inspection services and the separate Factory Assessment, with the
+// The seven inspection services and the separate Factory Assessment, with the
 // agreed standard rates (USD). Names here are used everywhere: pages, menus,
 // footer, enquiry form and structured data.
 const SERVICES = [
@@ -88,6 +88,7 @@ const SERVICES = [
   { key: 'production-monitoring', file: 'production-monitoring.html', icon: 'activity', name: 'Production Monitoring', short: 'Agreed visits following progress, quality and corrective actions.', rate: 200 },
   { key: 'final-inspection', file: 'final-inspection.html', icon: 'clipboard', name: 'Final Inspection', short: 'Completed goods checked against the agreed AQL before shipment.', rate: 200 },
   { key: 'during-production', file: 'during-production-inspection.html', icon: 'scissors', name: 'During Production Inspection', short: 'Work in progress checked to catch recurring defects early.', rate: 200 },
+  { key: 'inline-inspection', file: 'inline-inspection.html', icon: 'layers', name: 'In-line Inspection', short: 'Checks on the production line, stage by stage, with defects corrected at source.', rate: 200 },
   { key: 'defect-sorting', file: '100-percent-inspection-defect-sorting.html', icon: 'listChecks', name: '100% Inspection &amp; Defect Sorting', short: 'Every piece inspected, defects segregated, sorted and counted.', rate: 200 },
   { key: 'container', file: 'container-loading-unloading-inspection.html', icon: 'truck', name: 'Container Loading &amp; Unloading Inspection', short: 'Container, cartons, quantities and handling at loading and unloading.', rate: 200 },
 ];
@@ -298,6 +299,7 @@ const HERO_PHOTOS = {
   'production-monitoring.html': ['factory'],
   'final-inspection.html': GARMENT_PHOTO,
   'during-production-inspection.html': ['thread-spools'],
+  'inline-inspection.html': ['garment-rack'],
   '100-percent-inspection-defect-sorting.html': ['measuring-tape'],
   'container-loading-unloading-inspection.html': ['container-ship'],
   'factory-assessment.html': ['factory'],
@@ -513,12 +515,13 @@ const ARTICLES = [
   {
     file: 'guide-inspection-services-explained.html', cat: 'Garments', related: svcBy('final-inspection'),
     title: 'Inspection Services Explained',
-    desc: 'The six inspection services and when each is used: Sample Picking, Production Monitoring, During Production Inspection, Final Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading.',
+    desc: 'The seven inspection services and when each is used: Sample Picking, Production Monitoring, During Production Inspection, In-line Inspection, Final Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading.',
     intro: 'Inspection can be arranged at different points of an order. Each service answers a different question about the goods.',
-    parts: [['The six services', [
+    parts: [['The seven services', [
       '<strong>Sample Picking:</strong> samples are selected at random from production or available stock, identified, counted and recorded.',
       '<strong>Production Monitoring:</strong> agreed visits follow production progress, quality performance, recurring defects and corrective actions until delivery.',
       '<strong>During Production Inspection:</strong> a single inspection of work in progress to find recurring defects early.',
+      '<strong>In-line Inspection:</strong> each stage of the production line is checked while it runs, so defects are traced to their source and corrected on the line.',
       '<strong>Final Inspection:</strong> completed and packed goods are inspected against the agreed specifications and AQL.',
       '<strong>100% Inspection &amp; Defect Sorting:</strong> every piece within the agreed scope is inspected, and defective pieces are separated and counted.',
       '<strong>Container Loading &amp; Unloading Inspection:</strong> the container, cartons, quantities and handling are recorded at loading and at unloading.',
@@ -557,7 +560,7 @@ const ARTICLES = [
       ['Products covered', HOME_PRODUCTS],
       ['Main checks', ['Appearance', 'GSM and dimensions', 'Stitching', 'Shade', 'Print and embroidery', 'Shrinkage and absorbency where specified', 'Labels', 'Folding and packaging']],
     ],
-    close: 'Home textiles are inspected within the six inspection services, using a product-specific checklist built from the buyer&rsquo;s specification.',
+    close: 'Home textiles are inspected within the seven inspection services, using a product-specific checklist built from the buyer&rsquo;s specification.',
   },
   {
     file: 'guide-socks-hosiery-inspection.html', cat: 'Garments', related: svcBy('final-inspection'),
@@ -722,16 +725,22 @@ page({
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow">Inspection Services</p>
-        <h2>Six inspection services, one clear report</h2>
+        <h2>Seven inspection services, one clear report</h2>
         <p>Open a service to see when it is used, what is checked and its standard rate.</p>
       </div>
-      <div class="grid grid--3">
+      <div class="grid grid--4">
         ${SERVICES.map((s) => `<a class="card reveal" href="${s.file}">
           <span class="icon-tile">${icon(s.icon)}</span>
           <h3>${s.name}</h3>
           <p>${s.short}</p>
           <span class="link-arrow">View details ${arrow}</span>
         </a>`).join('\n        ')}
+        <a class="card card--cta reveal" href="inspection-services.html">
+          <span class="icon-tile">${icon('listChecks')}</span>
+          <h3>All Services &amp; Rates</h3>
+          <p>Compare every service side by side, with its standard rate.</p>
+          <span class="link-arrow">View all ${arrow}</span>
+        </a>
       </div>
     </div>
   </section>
@@ -809,12 +818,12 @@ const rateRow = (s) => `<tr><th scope="row"><a href="${s.file}">${s.name}</a></t
 page({
   file: 'inspection-services.html',
   title: 'Inspection Services in Pakistan | Standard Service Rates | MK Textile Service',
-  description: 'Six third-party inspection services in Pakistan: Sample Picking, Production Monitoring, Final Inspection, During Production Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading, with standard rates.',
+  description: 'Seven third-party inspection services in Pakistan: Sample Picking, Production Monitoring, Final Inspection, During Production Inspection, In-line Inspection, 100% Inspection and Defect Sorting, and Container Loading and Unloading, with standard rates.',
   body: `${pageHero({
     trail: [['Inspection Services']],
     eyebrow: 'Inspection Services',
     h1: 'Inspection Services in Pakistan',
-    lead: 'Six inspection services covering an order from sample selection and production to final inspection, sorting and container loading and unloading. Factory Assessment is offered separately.',
+    lead: 'Seven inspection services covering an order from sample selection and production to final inspection, sorting and container loading and unloading. Factory Assessment is offered separately.',
     buttons: `<a class="btn btn--outline" href="#rates">Standard service rates</a>`,
   })}
   <section class="section">
@@ -918,6 +927,23 @@ servicePage({
   deliverables: ['Inspection report of work in progress', 'Recurring defects identified', 'Photographs', 'Points for corrective action'],
   extra: [`<section class="reveal">
           ${note('How it differs from Production Monitoring', 'A During Production Inspection is one inspection at one point in production. Production Monitoring follows the order over several agreed visits.', 'scissors')}
+        </section>`],
+});
+
+servicePage({
+  svc: svcBy('inline-inspection'),
+  title: svcTitle(svcBy('inline-inspection'), 'Production Line Inspection'),
+  description: 'In-line inspection in Pakistan: cutting, stitching, finishing and packing checked on the production line, with defects traced to their source and corrected while production runs. US$200 per man-day.',
+  eyebrow: 'Inspection Services',
+  intro: 'The production line is checked stage by stage while it runs: cutting, stitching, finishing and packing. Defects are traced to the operation that causes them and corrected on the line, before they spread through the order.',
+  when: ['A new style, factory or production line is starting.', 'Earlier orders showed workmanship or measurement problems.', 'Defects must be stopped at source rather than sorted out later.'],
+  scope: ['Cutting', 'Stitching and assembly', 'Finishing, pressing and trimming', 'Packing', 'Operator and process checks on the line', 'Defects traced to their source'],
+  products: PRODUCTS,
+  checkpoints: ['Approved sample and specifications on the line', 'Cutting accuracy and panel checks', 'Stitching, seams and workmanship by operation', 'Measurements at key stages', 'Finishing, pressing and trimming', 'Labels, trims and accessories', 'Packing method', 'Corrective actions agreed and followed up'],
+  procedure: [['Confirm the order', 'Specifications, the approved sample and the production stage are agreed.'], ['Visit the line', 'The factory is visited while the production line is running.'], ['Check each stage', 'Output is checked at cutting, stitching, finishing and packing.'], ['Trace defects', 'Each defect is traced to the operation or operator causing it.'], ['Correct on the line', 'Findings are raised with the line supervisor so corrections start at once.'], ['Report', 'The report is shared with photographs and the corrective actions agreed.']],
+  deliverables: ['In-line inspection report by production stage', 'Defects traced to their source', 'Photographs', 'Corrective actions agreed with the factory'],
+  extra: [`<section class="reveal">
+          ${note('How it differs from During Production Inspection', 'A During Production Inspection checks a sample of work in progress at one point in production. In-line Inspection checks the running production line, stage by stage, so problems are corrected where they start.', 'layers')}
         </section>`],
 });
 
@@ -1101,7 +1127,7 @@ page({
 const FAQS = [
   ['Which products do you inspect?', `Garments (${GARMENT_PRODUCTS.join(', ').toLowerCase()}) and home textiles (${HOME_PRODUCTS.join(', ').toLowerCase()}). These are covered within the inspection services. We also inspect containers and cartons at loading and unloading.`],
   ['Which inspection services do you offer?', `${SERVICES.map((s) => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Factory Assessment is offered as a separate service.`],
-  ['How much does an inspection cost?', `Sample Picking is US$100 as a fixed fee. Production Monitoring, Final Inspection, During Production Inspection, 100% Inspection &amp; Defect Sorting and Container Loading &amp; Unloading Inspection are US$200 per man-day. Factory Assessment is US$300 per man-day. ${RATE_NOTE}`],
+  ['How much does an inspection cost?', `Sample Picking is US$100 as a fixed fee. Production Monitoring, Final Inspection, During Production Inspection, In-line Inspection, 100% Inspection &amp; Defect Sorting and Container Loading &amp; Unloading Inspection are US$200 per man-day. Factory Assessment is US$300 per man-day. ${RATE_NOTE}`],
   ['How are the sampling plan and acceptance criteria decided?', 'The scope, sampling plan and acceptance criteria are agreed with the client for each inspection. There is no single universal setting applied to every order.'],
   ['Is my inspection booked when I send an enquiry?', 'No. Every enquiry is reviewed first and a quotation is sent. The inspection is booked only after you confirm the quotation.'],
   ['Is a factory assessment a certification?', 'No. It is an independent assessment against a scope agreed with the client. No formal certificate is issued.'],
@@ -1220,7 +1246,7 @@ const field = (id, label, input, { req = false, hint = '', error = '', full = fa
 page({
   file: 'contact.html',
   title: 'Get in Touch | Request a Quotation | MK Textile Service',
-  description: 'Request a quotation from MK Textile Service for inspection or factory assessment in Pakistan. One enquiry form for all seven services.',
+  description: 'Request a quotation from MK Textile Service for inspection or factory assessment in Pakistan. One enquiry form for all eight services.',
   body: `${pageHero({
     trail: [['Get in Touch']],
     eyebrow: 'Get in Touch',

@@ -213,6 +213,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* An odd last service card on the two-column Inspection Services page spans the row. */
+.grid--2 > .service-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* "All services" card closing the home page service grid */
+.card.card--cta { background: var(--navy); border-color: var(--navy); color: rgba(255, 255, 255, .82); }
+.card.card--cta h3, .card.card--cta .link-arrow { color: #fff; }
+.card.card--cta p { color: rgba(255, 255, 255, .82); }
+.card.card--cta .icon-tile { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .18); color: #F0D489; }
+a.card.card--cta:hover { border-color: var(--navy-700); background: var(--navy-700); }
 
 .card {
   position: relative; display: flex; flex-direction: column;
