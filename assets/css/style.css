@@ -380,6 +380,48 @@ a.card:hover, .card--hover:hover { transform: translateY(-4px); box-shadow: var(
 .field input[type="file"] { min-height: 0; padding: 11px 13px; background: var(--bg-alt); border-style: dashed; cursor: pointer; }
 fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
 
+/* ---------- Multi-select dropdown (Service required, Product type) ----------
+   A button that opens a checkbox list. The options are <label>s, so they undo
+   the form's label styling (.field label). */
+.ms { position: relative; min-width: 0; }
+.ms-trigger {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 12px 14px 12px 15px;
+  border: 1.5px solid #E3D8D2; border-radius: var(--r-sm); background: #fff;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.ms-trigger:focus-visible, .ms.is-open .ms-trigger { outline: 0; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(197, 155, 39, .16); }
+.field.is-invalid .ms-trigger { border-color: var(--danger); }
+.ms-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ms-label.is-empty { color: #8C8083; }
+.ms-count { flex: none; min-width: 24px; padding: 2px 8px; border-radius: 100px; background: var(--navy); color: #fff; font-size: .76rem; font-weight: 700; text-align: center; }
+.ms-trigger .icon { flex: none; width: 18px; height: 18px; color: #5D6E85; transition: transform .25s var(--ease); }
+.ms.is-open .ms-trigger .icon { transform: rotate(180deg); }
+.ms-panel {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0;
+  max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; box-shadow: var(--shadow-lg);
+  animation: ms-in .18s var(--ease);
+}
+@keyframes ms-in { from { opacity: 0; transform: translateY(-4px); } }
+.ms-group { margin: 8px 10px 4px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-600); }
+.ms-group:first-child { margin-top: 4px; }
+.field .ms-opt { display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 9px; font-size: .93rem; font-weight: 500; color: var(--ink); cursor: pointer; }
+.ms-opt:hover { background: var(--bg-alt); }
+.ms-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ms-box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid #D5C8C1; border-radius: 6px; background: #fff; transition: background-color .15s, border-color .15s; }
+.ms-box .icon { width: 14px; height: 14px; color: #fff; opacity: 0; stroke-width: 3; }
+.ms-opt input:checked + .ms-box { background: var(--navy); border-color: var(--navy); }
+.ms-opt input:checked + .ms-box .icon { opacity: 1; }
+.ms-opt input:focus-visible + .ms-box { box-shadow: 0 0 0 3px rgba(197, 155, 39, .35); }
+.ms-opt:has(input:checked) { background: var(--teal-050); }
+.ms-foot { position: sticky; bottom: -6px; display: flex; justify-content: space-between; gap: 8px; margin: 6px -6px -6px; padding: 8px 10px; border-top: 1px solid var(--line); background: #fff; }
+.ms-foot button { padding: 8px 14px; border: 0; border-radius: 8px; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.ms-clear { background: transparent; color: var(--muted); }
+.ms-clear:hover { color: var(--navy); }
+.ms-done { background: var(--navy); color: #fff; }
+.ms-done:hover { background: var(--navy-700); }
+
 /* ---------- Enquiry attachments: upload files OR share a link ----------
    Two tabs, one active at a time. The drop zone is a <label>, so it must undo
    the form's label styling (.field label) explicitly. */

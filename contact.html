@@ -56,9 +56,9 @@ html.leaving #veil{transform:none;border-radius:0}
 @media (prefers-reduced-motion:reduce){#preload *{animation:none!important}#preload,.pl-box{transition:opacity .3s,visibility 0s .3s}#preload.done{transform:none;opacity:0}}
 </style>
 <noscript><style>#preload{display:none!important}body.lock{overflow:auto!important}</style></noscript>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=50de97a5">
 <script>document.documentElement.classList.add('js');setTimeout(function(){var p=document.getElementById('preload');if(p){p.classList.add('done');document.body.classList.remove('lock');document.documentElement.classList.add('is-loaded')}},4000)</script>
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v=1dbe265a" defer></script>
 </head>
 <body class="lock">
 <div id="progress" aria-hidden="true"></div>
@@ -166,60 +166,98 @@ html.leaving #veil{transform:none;border-radius:0}
           <input type="hidden" name="Enquiry reference" value="">
           <div class="form-grid">
             <div class="field">
-              <label for="f-name">Full Name <span class="req">*</span></label>
+              <label for="f-name" id="f-name-lbl">Full Name <span class="req">*</span></label>
               <input id="f-name" name="Full name" type="text" autocomplete="name" required>
               <span class="error">Please enter your full name.</span>
             </div>
             <div class="field">
-              <label for="f-company">Company Name <span class="req">*</span></label>
+              <label for="f-company" id="f-company-lbl">Company Name <span class="req">*</span></label>
               <input id="f-company" name="Company name" type="text" autocomplete="organization" required>
               <span class="error">Please enter your company name.</span>
             </div>
             <div class="field">
-              <label for="f-email">Email Address <span class="req">*</span></label>
+              <label for="f-email" id="f-email-lbl">Email Address <span class="req">*</span></label>
               <input id="f-email" name="email" type="email" autocomplete="email" required>
               <span class="error">Please enter a valid email address.</span>
             </div>
             <div class="field">
-              <label for="f-country">Country <span class="req">*</span></label>
+              <label for="f-country" id="f-country-lbl">Country <span class="req">*</span></label>
               <input id="f-country" name="Country" type="text" autocomplete="country-name" required>
               <span class="error">Please enter your country.</span>
             </div>
             <div class="field">
-              <label for="f-service">Service Required <span class="req">*</span></label>
-              <select id="f-service" name="Service required" required>
-                <option value="">Select a service</option>
-                <option value="Sample Picking" data-key="sample-picking">Sample Picking</option><option value="Production Monitoring" data-key="production-monitoring">Production Monitoring</option><option value="Final Inspection" data-key="final-inspection">Final Inspection</option><option value="During Production Inspection" data-key="during-production">During Production Inspection</option><option value="100% Inspection & Defect Sorting" data-key="defect-sorting">100% Inspection &amp; Defect Sorting</option><option value="Container Loading & Unloading Inspection" data-key="container">Container Loading &amp; Unloading Inspection</option><option value="Factory Assessment" data-key="factory-assessment">Factory Assessment</option>
-              </select>
-              <span class="error">Please choose a service.</span>
+              <label for="f-service" id="f-service-lbl">Service Required <span class="req">*</span></label>
+              <div class="ms" data-ms data-placeholder="Select one or more services">
+                <button type="button" class="ms-trigger" id="f-service" aria-haspopup="true" aria-expanded="false" aria-controls="f-service-list">
+                  <span class="ms-label is-empty" data-ms-label>Select one or more services</span><span class="ms-count" data-ms-count hidden></span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <input type="hidden" name="Service required" value="" required data-ms-value>
+                <div class="ms-panel" id="f-service-list" role="group" aria-labelledby="f-service-lbl" hidden>
+                  
+                  <label class="ms-opt"><input type="checkbox" value="Sample Picking" data-key="sample-picking"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Sample Picking</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Production Monitoring" data-key="production-monitoring"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Production Monitoring</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Final Inspection" data-key="final-inspection"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Final Inspection</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="During Production Inspection" data-key="during-production"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>During Production Inspection</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="100% Inspection & Defect Sorting" data-key="defect-sorting"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>100% Inspection &amp; Defect Sorting</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Container Loading & Unloading Inspection" data-key="container"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Container Loading &amp; Unloading Inspection</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Factory Assessment" data-key="factory-assessment"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Factory Assessment</span></label>
+                  <div class="ms-foot"><button type="button" class="ms-clear" data-ms-clear>Clear</button><button type="button" class="ms-done" data-ms-done>Done</button></div>
+                </div>
+              </div>
+              <span class="error">Please choose at least one service.</span>
             </div>
             <div class="field">
-              <label for="f-city">Factory / Inspection City <span class="req">*</span></label>
+              <label for="f-city" id="f-city-lbl">Factory / Inspection City <span class="req">*</span></label>
               <input id="f-city" name="Factory / inspection city" type="text" placeholder="e.g. Karachi" required>
               <span class="error">Please enter the factory or inspection city.</span>
             </div>
             <div class="field">
-              <label for="f-product">Product Type <span class="opt">(optional)</span></label>
-              <input id="f-product" name="Product type" type="text" list="product-list" placeholder="e.g. Knitwear, towels"><datalist id="product-list"><option value="Apparel and garments"><option value="Denim"><option value="Woven garments"><option value="Knitwear"><option value="Sportswear"><option value="Socks and hosiery"><option value="Children’s wear"><option value="Towels"><option value="Bathrobes"><option value="Bedding"><option value="Pillowcases"><option value="Duvet covers"><option value="Quilts"><option value="Kitchen textiles"></datalist>
+              <label for="f-product" id="f-product-lbl">Product Type <span class="req">*</span></label>
+              <div class="ms" data-ms data-placeholder="Select one or more products">
+                <button type="button" class="ms-trigger" id="f-product" aria-haspopup="true" aria-expanded="false" aria-controls="f-product-list">
+                  <span class="ms-label is-empty" data-ms-label>Select one or more products</span><span class="ms-count" data-ms-count hidden></span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <input type="hidden" name="Product type" value="" required data-ms-value>
+                <div class="ms-panel" id="f-product-list" role="group" aria-labelledby="f-product-lbl" hidden>
+                  <p class="ms-group">Garments</p>
+                  <label class="ms-opt"><input type="checkbox" value="Apparel and garments"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Apparel and garments</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Denim"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Denim</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Woven garments"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Woven garments</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Knitwear"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Knitwear</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Sportswear"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Sportswear</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Socks and hosiery"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Socks and hosiery</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Children’s wear"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Children&rsquo;s wear</span></label><p class="ms-group">Home textiles</p>
+                  <label class="ms-opt"><input type="checkbox" value="Towels"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Towels</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Bathrobes"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Bathrobes</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Bedding"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Bedding</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Pillowcases"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Pillowcases</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Duvet covers"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Duvet covers</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Quilts"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Quilts</span></label>
+                  <label class="ms-opt"><input type="checkbox" value="Kitchen textiles"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Kitchen textiles</span></label><p class="ms-group">Other</p>
+                  <label class="ms-opt"><input type="checkbox" value="Other (see requirements)"><span class="ms-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Other (please describe in requirements)</span></label>
+                  <div class="ms-foot"><button type="button" class="ms-clear" data-ms-clear>Clear</button><button type="button" class="ms-done" data-ms-done>Done</button></div>
+                </div>
+              </div>
+              <span class="error">Please choose at least one product type.</span>
             </div>
             <div class="field">
-              <label for="f-ref">Style / Order Reference <span class="opt">(optional)</span></label>
+              <label for="f-ref" id="f-ref-lbl">Style / Order Reference <span class="opt">(optional)</span></label>
               <input id="f-ref" name="Style / order reference" type="text">
             </div>
             <div class="field">
-              <label for="f-qty">Order Quantity <span class="opt">(optional)</span></label>
+              <label for="f-qty" id="f-qty-lbl">Order Quantity <span class="opt">(optional)</span></label>
               <input id="f-qty" name="Order quantity" type="text" inputmode="numeric">
             </div>
             <div class="field">
-              <label for="f-date">Preferred Inspection Date <span class="opt">(optional)</span></label>
+              <label for="f-date" id="f-date-lbl">Preferred Inspection Date <span class="opt">(optional)</span></label>
               <input id="f-date" name="Preferred inspection date" type="date">
             </div>
             <div class="field field--full">
-              <label for="f-duration">Expected Inspection Duration (if known) <span class="opt">(optional)</span></label>
+              <label for="f-duration" id="f-duration-lbl">Expected Inspection Duration (if known) <span class="opt">(optional)</span></label>
               <input id="f-duration" name="Expected inspection duration" type="text" placeholder="e.g. 1 man-day">
             </div>
             <div class="field field--full">
-              <label for="f-message">Requirements / Instructions <span class="opt">(optional)</span></label>
+              <label for="f-message" id="f-message-lbl">Requirements / Instructions <span class="opt">(optional)</span></label>
               <textarea id="f-message" name="Requirements / instructions"></textarea>
             </div>
             <div class="field field--full att" data-uploader>

@@ -363,9 +363,68 @@
     var status = $('.form-status', form);
     var btn = $('button[type="submit"]', form);
 
+    /* Multi-selects (Service required, Product type): a button opens a list of
+       checkboxes; the ticked values travel in one hidden field, joined by ", ".
+       The checkboxes have no name, so only the hidden field is sent. */
+    var multis = $$('[data-ms]', form).map(function (ms) {
+      var trigger = $('.ms-trigger', ms);
+      var panel = $('.ms-panel', ms);
+      var label = $('[data-ms-label]', ms);
+      var count = $('[data-ms-count]', ms);
+      var hidden = $('[data-ms-value]', ms);
+      var boxes = $$('input[type="checkbox"]', ms);
+      var sync = function () {
+        var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+        hidden.value = picked.join(', ');
+        label.textContent = picked.length ? picked.join(', ') : ms.getAttribute('data-placeholder');
+        label.classList.toggle('is-empty', !picked.length);
+        count.hidden = picked.length < 2;
+        count.textContent = picked.length;
+        if (picked.length) {
+          ms.closest('.field').classList.remove('is-invalid');
+          trigger.setAttribute('aria-invalid', 'false');
+        }
+      };
+      var setOpen = function (open, focusTrigger) {
+        if (open) multis.forEach(function (m) { if (m.ms !== ms) m.setOpen(false); });
+        panel.hidden = !open;
+        ms.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) (boxes.filter(function (b) { return b.checked; })[0] || boxes[0]).focus();
+        else if (focusTrigger) trigger.focus();
+      };
+      trigger.addEventListener('click', function () { setOpen(panel.hidden); });
+      trigger.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); }
+      });
+      boxes.forEach(function (b) { b.addEventListener('change', sync); });
+      panel.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
+        if (e.key === 'Enter' && e.target.type === 'checkbox') { e.preventDefault(); e.target.click(); return; }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        var i = boxes.indexOf(doc.activeElement);
+        var next = boxes[Math.max(0, Math.min(boxes.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+        if (next) next.focus();
+      });
+      $('[data-ms-done]', ms).addEventListener('click', function () { setOpen(false, true); });
+      $('[data-ms-clear]', ms).addEventListener('click', function () {
+        boxes.forEach(function (b) { b.checked = false; });
+        sync();
+        boxes[0].focus();
+      });
+      // Close when a click or the focus leaves the dropdown.
+      doc.addEventListener('pointerdown', function (e) { if (!panel.hidden && !ms.contains(e.target)) setOpen(false); });
+      ms.addEventListener('focusout', function (e) { if (!panel.hidden && e.relatedTarget && !ms.contains(e.relatedTarget)) setOpen(false); });
+      return { ms: ms, sync: sync, setOpen: setOpen };
+    });
+    form.addEventListener('reset', function () { setTimeout(function () { multis.forEach(function (m) { m.sync(); }); }, 0); });
+
+    // A service page's "Request a quotation" link preselects that service (?service=key).
     var preKey = (params.get('service') || '').replace(/[^a-z0-9-]/g, '');
-    var preset = preKey && $('option[data-key="' + preKey + '"]', service);
-    if (preset) service.value = preset.value;
+    var preset = preKey && $('#f-service-list input[data-key="' + preKey + '"]', form);
+    if (preset) preset.checked = true;
+    multis.forEach(function (m) { m.sync(); });
 
     var makeRef = function () {
       var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -573,6 +632,12 @@
         var ok = input.value.trim() !== '' && input.checkValidity();
         field.classList.toggle('is-invalid', !ok);
         input.setAttribute('aria-invalid', String(!ok));
+        if (input.type === 'hidden') { // multi-select: mark and focus its button
+          var trig = $('.ms-trigger', field);
+          if (trig) trig.setAttribute('aria-invalid', String(!ok));
+          if (!ok && !firstBad) firstBad = trig;
+          return;
+        }
         if (!ok && !firstBad) firstBad = input;
       });
       if (!linkOk() && !firstBad) firstBad = link;

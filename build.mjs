@@ -4,11 +4,16 @@
 // rates and the contact widget live here once, so edit them here and rebuild
 // rather than editing the generated pages by hand.
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT = dirname(fileURLToPath(import.meta.url));
+// Cache-busting: each asset link carries a hash of the file, so browsers fetch it again only when it changes.
+const ver = (p) => createHash('sha1').update(readFileSync(join(OUT, p))).digest('hex').slice(0, 8);
+const CSS_V = ver('assets/css/style.css');
+const JS_V = ver('assets/js/main.js');
 
 const SITE_URL = 'https://mktextileservice.com'; // no trailing slash
 const SITE = 'MK Textile Service';
@@ -351,9 +356,9 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"></noscript>
 ${PRELOAD_CSS}
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=${CSS_V}">
 <script>document.documentElement.classList.add('js');setTimeout(function(){var p=document.getElementById('preload');if(p){p.classList.add('done');document.body.classList.remove('lock');document.documentElement.classList.add('is-loaded')}},4000)</script>
-<script src="assets/js/main.js" defer></script>${ld}
+<script src="assets/js/main.js?v=${JS_V}" defer></script>${ld}
 </head>
 <body class="lock">
 <div id="progress" aria-hidden="true"></div>
@@ -1193,8 +1198,22 @@ for (const a of ARTICLES) {
 }
 
 /* ================= CONTACT ================= */
+// Multi-select dropdown: a button that opens a list of checkboxes. The chosen
+// values travel in one hidden field, joined by commas (see main.js).
+const multiSelect = (id, name, placeholder, groups) => `<div class="ms" data-ms data-placeholder="${placeholder}">
+                <button type="button" class="ms-trigger" id="${id}" aria-haspopup="true" aria-expanded="false" aria-controls="${id}-list">
+                  <span class="ms-label is-empty" data-ms-label>${placeholder}</span><span class="ms-count" data-ms-count hidden></span>${icon('chevron')}
+                </button>
+                <input type="hidden" name="${name}" value="" required data-ms-value>
+                <div class="ms-panel" id="${id}-list" role="group" aria-labelledby="${id}-lbl" hidden>
+                  ${groups.map(([title, items]) => `${title ? `<p class="ms-group">${title}</p>` : ''}
+                  ${items.map(([value, label, key]) => `<label class="ms-opt"><input type="checkbox" value="${value}"${key ? ` data-key="${key}"` : ''}><span class="ms-box">${icon('check')}</span><span>${label}</span></label>`).join('\n                  ')}`).join('')}
+                  <div class="ms-foot"><button type="button" class="ms-clear" data-ms-clear>Clear</button><button type="button" class="ms-done" data-ms-done>Done</button></div>
+                </div>
+              </div>`;
+
 const field = (id, label, input, { req = false, hint = '', error = '', full = false } = {}) => `<div class="field${full ? ' field--full' : ''}">
-              <label for="${id}">${label} ${req ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>'}</label>
+              <label for="${id}" id="${id}-lbl">${label} ${req ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>'}</label>
               ${input}${hint ? `\n              <span class="hint">${hint}</span>` : ''}${error ? `\n              <span class="error">${error}</span>` : ''}
             </div>`;
 
@@ -1248,12 +1267,13 @@ page({
             ${field('f-company', 'Company Name', '<input id="f-company" name="Company name" type="text" autocomplete="organization" required>', { req: true, error: 'Please enter your company name.' })}
             ${field('f-email', 'Email Address', '<input id="f-email" name="email" type="email" autocomplete="email" required>', { req: true, error: 'Please enter a valid email address.' })}
             ${field('f-country', 'Country', '<input id="f-country" name="Country" type="text" autocomplete="country-name" required>', { req: true, error: 'Please enter your country.' })}
-            ${field('f-service', 'Service Required', `<select id="f-service" name="Service required" required>
-                <option value="">Select a service</option>
-                ${ALL.map((s) => `<option value="${strip(s.name)}" data-key="${s.key}">${s.name}</option>`).join('')}
-              </select>`, { req: true, error: 'Please choose a service.' })}
+            ${field('f-service', 'Service Required', multiSelect('f-service', 'Service required', 'Select one or more services', [['', ALL.map((s) => [strip(s.name), s.name, s.key])]]), { req: true, error: 'Please choose at least one service.' })}
             ${field('f-city', 'Factory / Inspection City', '<input id="f-city" name="Factory / inspection city" type="text" placeholder="e.g. Karachi" required>', { req: true, error: 'Please enter the factory or inspection city.' })}
-            ${field('f-product', 'Product Type', '<input id="f-product" name="Product type" type="text" list="product-list" placeholder="e.g. Knitwear, towels"><datalist id="product-list">' + PRODUCTS.map((p) => `<option value="${strip(p)}">`).join('') + '</datalist>')}
+            ${field('f-product', 'Product Type', multiSelect('f-product', 'Product type', 'Select one or more products', [
+              ['Garments', GARMENT_PRODUCTS.map((p) => [strip(p), p])],
+              ['Home textiles', HOME_PRODUCTS.map((p) => [strip(p), p])],
+              ['Other', [['Other (see requirements)', 'Other (please describe in requirements)']]],
+            ]), { req: true, error: 'Please choose at least one product type.' })}
             ${field('f-ref', 'Style / Order Reference', '<input id="f-ref" name="Style / order reference" type="text">')}
             ${field('f-qty', 'Order Quantity', '<input id="f-qty" name="Order quantity" type="text" inputmode="numeric">')}
             ${field('f-date', 'Preferred Inspection Date', '<input id="f-date" name="Preferred inspection date" type="date">')}
