@@ -18,7 +18,9 @@ const JS_V = ver('assets/js/main.js');
 const SITE_URL = 'https://mktextileservice.com'; // no trailing slash
 // Icons are served from the public GitHub repo via jsDelivr: the host's bot check
 // answers crawlers (Google favicon bot, link-preview bots) with an HTML page, not the image.
-const ICON_CDN = 'https://cdn.jsdelivr.net/gh/syedmuhammadhussain/mk-textile@main';
+// Google Analytics 4 (client's property). Enquiries are sent as the generate_lead event (main.js).
+const GA_ID = 'G-JVRNEDMNWT';
+const ICON_CDN ='https://cdn.jsdelivr.net/gh/syedmuhammadhussain/mk-textile@main';
 const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
 const PHONE = '+923202308768'; // WhatsApp
@@ -337,6 +339,8 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">${file === '404.html' ? '\n<base href="/">' : ''}
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>
 <title>${title}</title>
 <meta name="description" content="${description}">${noindex ? '\n<meta name="robots" content="noindex">' : canonical}
 <meta name="theme-color" content="#500A13">

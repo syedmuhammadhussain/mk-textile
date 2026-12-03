@@ -17,6 +17,10 @@
   var root = doc.documentElement;
   var $ = function (sel, ctx) { return (ctx || doc).querySelector(sel); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); };
+  // Google Analytics 4 event (the tag is in every page head); silently skipped if blocked.
+  var track = function (name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {}
+  };
 
   /* Header shadow once the page scrolls */
   var header = $('.site-header');
@@ -282,6 +286,13 @@
       a.rel = 'noopener';
     });
   }
+  // Contact clicks in GA: WhatsApp, email and LinkedIn links anywhere on the site.
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var method = a.hasAttribute('data-whatsapp') ? 'whatsapp' : /^mailto:/i.test(a.href) ? 'email' : /linkedin\.com/i.test(a.href) ? 'linkedin' : '';
+    if (method) track('contact_click', { method: method, transport_type: 'beacon' });
+  });
 
   /* Language menu. English is the source; other languages are translated in
      the browser by Google Translate, which reads the googtrans cookie on load. */
@@ -684,6 +695,9 @@
       sending = true;
       btn.disabled = true;
       var done = function () { store.set('mk-last-enquiry', { fp: fp, ref: ref, t: Date.now() }); };
+      var lead = function (method, confirmed) {
+        track('generate_lead', { form: 'enquiry', service: service.value.slice(0, 100), method: method, confirmed: confirmed, transport_type: 'beacon' });
+      };
 
       // Files can only travel with a normal form post: one field per file.
       if (files.length && canMove) {
@@ -702,6 +716,7 @@
       if (files.length) {
         say('info', files.length > 1 ? 'Sending your enquiry and ' + files.length + ' files...' : 'Sending your enquiry and file...');
         done();
+        lead('form_with_files', 'pending');
         // Leave empty optional fields out of the email.
         $$('input, select, textarea', form).forEach(function (el) {
           if (el.name && el.type !== 'file' && el.name !== '_honey' && el.value === '') el.disabled = true;
@@ -716,22 +731,42 @@
         payload[k] = v;
       });
       say('info', 'Sending your enquiry...');
+      // FormSubmit can take a long time to answer, and often delivers the email even when
+      // the answer never arrives or comes back broken. So only a clear refusal counts as
+      // "not sent"; a timeout, network error or server error is treated as "not confirmed".
+      var slow = setTimeout(function () {
+        say('info', 'Still sending your enquiry. This can take up to a minute; please keep this page open.');
+      }, 6000);
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var limit = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
+      var refused = function (msg) { var e = new Error(msg); e.refused = true; return e; };
       fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
-          if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'HTTP ' + res.status);
+          if (res.ok && String(data.success) === 'true') return;
+          if (res.status >= 400 && res.status < 500) throw refused(data.message || 'HTTP ' + res.status);
+          if (res.ok && String(data.success) === 'false') throw refused(data.message || 'Refused');
+          throw new Error('Unconfirmed: HTTP ' + res.status);
         });
       }).then(function () {
         done();
+        lead('form', 'yes');
         form.reset();
         setMode('file');
         say('success', 'Thank you. Your enquiry has been sent. Your reference is ' + ref + '. An acknowledgement has been sent to your email address, and we will reply with a quotation. This is not a booking confirmation.');
-      }).catch(function () {
-        say('error', 'Sorry, your enquiry could not be sent. Please try again, or email us at ' + CONFIG.email + '.');
-      }).then(function () { sending = false; btn.disabled = false; });
+      }).catch(function (err) {
+        if (err && err.refused) {
+          say('error', 'Sorry, your enquiry could not be sent. Please try again, or email us at ' + CONFIG.email + '.');
+          return;
+        }
+        done(); // it may well have arrived: block an identical resend for 10 minutes
+        lead('form', 'unconfirmed');
+        say('info', 'We could not confirm that your enquiry (reference ' + ref + ') was delivered, but it has most likely reached us. Please check your inbox for our acknowledgement email before sending it again. If nothing arrives within 10 minutes, email us at ' + CONFIG.email + ' or message us on WhatsApp at ' + CONFIG.whatsappDisplay + '.');
+      }).then(function () { clearTimeout(slow); clearTimeout(limit); sending = false; btn.disabled = false; });
     });
   }
 
