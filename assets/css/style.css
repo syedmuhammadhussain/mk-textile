@@ -89,6 +89,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: transform .25s var(--ease), background-color .2s, border-color .2s, color .2s, box-shadow .25s;
 }
 .btn .icon { width: 18px; height: 18px; transition: transform .25s var(--ease); }
+.btn.is-loading { cursor: progress; transform: none; opacity: .9; }
+.btn-spinner { width: 18px; height: 18px; flex: none; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: btn-spin .7s linear infinite; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
 .btn:hover .icon--arrow { transform: translateX(4px); }
 .btn:hover { transform: translateY(-1px); }
 .btn--primary { background: var(--navy); color: #fff; }

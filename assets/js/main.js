@@ -665,10 +665,18 @@
     });
 
     var sending = false;
+    // Submit button shows a spinner and "Sending..." until the request is finished.
+    var btnLabel = btn.innerHTML;
+    var busy = function (on) {
+      btn.disabled = on;
+      btn.classList.toggle('is-loading', on);
+      btn.setAttribute('aria-busy', on ? 'true' : 'false');
+      btn.innerHTML = on ? '<span class="btn-spinner" aria-hidden="true"></span>Sending...' : btnLabel;
+    };
     // Coming back from the thank-you page restores this page from cache: unlock the button.
     window.addEventListener('pageshow', function () {
       sending = false;
-      btn.disabled = false;
+      busy(false);
       $$('[data-sent-file]', form).forEach(function (el) { el.parentNode.removeChild(el); });
       $$('input:disabled, select:disabled, textarea:disabled', form).forEach(function (el) { el.disabled = false; });
     });
@@ -693,7 +701,7 @@
       form.elements['_next'].value = window.location.origin + '/thank-you.html?ref=' + encodeURIComponent(ref);
 
       sending = true;
-      btn.disabled = true;
+      busy(true);
       var done = function () { store.set('mk-last-enquiry', { fp: fp, ref: ref, t: Date.now() }); };
       var lead = function (method, confirmed) {
         track('generate_lead', { form: 'enquiry', service: service.value.slice(0, 100), method: method, confirmed: confirmed, transport_type: 'beacon' });
@@ -766,7 +774,7 @@
         done(); // it may well have arrived: block an identical resend for 10 minutes
         lead('form', 'unconfirmed');
         say('info', 'We could not confirm that your enquiry (reference ' + ref + ') was delivered, but it has most likely reached us. Please check your inbox for our acknowledgement email before sending it again. If nothing arrives within 10 minutes, email us at ' + CONFIG.email + ' or message us on WhatsApp at ' + CONFIG.whatsappDisplay + '.');
-      }).then(function () { clearTimeout(slow); clearTimeout(limit); sending = false; btn.disabled = false; });
+      }).then(function () { clearTimeout(slow); clearTimeout(limit); sending = false; busy(false); });
     });
   }
 
