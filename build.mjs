@@ -16,6 +16,9 @@ const CSS_V = ver('assets/css/style.css');
 const JS_V = ver('assets/js/main.js');
 
 const SITE_URL = 'https://mktextileservice.com'; // no trailing slash
+// Icons are served from the public GitHub repo via jsDelivr: the host's bot check
+// answers crawlers (Google favicon bot, link-preview bots) with an HTML page, not the image.
+const ICON_CDN = 'https://cdn.jsdelivr.net/gh/syedmuhammadhussain/mk-textile@main';
 const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
 const PHONE = '+923202308768'; // WhatsApp
@@ -333,7 +336,7 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <html lang="en" data-shade="2">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">${file === '404.html' ? '\n<base href="/">' : ''}
 <title>${title}</title>
 <meta name="description" content="${description}">${noindex ? '\n<meta name="robots" content="noindex">' : canonical}
 <meta name="theme-color" content="#500A13">
@@ -342,7 +345,7 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${SITE_URL}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}">
-<meta property="og:image" content="${SITE_URL}/assets/img/og-image.jpg">
+<meta property="og:image" content="${ICON_CDN}/assets/img/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -350,8 +353,10 @@ function page({ file, title, description, body, jsonld, section, noindex }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
-<meta name="twitter:image" content="${SITE_URL}/assets/img/og-image.jpg">
-<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<meta name="twitter:image" content="${ICON_CDN}/assets/img/og-image.jpg">
+<link rel="icon" href="${ICON_CDN}/favicon.ico" sizes="48x48">
+<link rel="icon" href="${ICON_CDN}/assets/img/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="icon" href="${ICON_CDN}/assets/img/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -444,6 +449,17 @@ const otherServices = (currentKey) => `<div class="aside-links">
           </ul>
         </div>`;
 
+// Knowledge Centre guides linked from a service page (ARTICLES is defined below; read at call time).
+const serviceGuides = (key) => {
+  const gs = ARTICLES.filter((a) => (a.services || [a.related.key]).includes(key));
+  return gs.length ? `<div class="aside-links">
+          <h2>Related guides</h2>
+          <ul>
+            ${gs.map((a) => `<li><a href="${a.file}">${a.title}${icon('arrow')}</a></li>`).join('\n            ')}
+          </ul>
+        </div>` : '';
+};
+
 function servicePage({ svc, title, description, intro, eyebrow, when, scope, products, checkpoints, procedure, deliverables, extra = [], parent = true }) {
   const steps = (items) => `<ol class="steps steps--3">
             ${items.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('\n            ')}
@@ -479,6 +495,7 @@ function servicePage({ svc, title, description, intro, eyebrow, when, scope, pro
           <p>${KARACHI_NOTE} <a href="inspection-services.html#rates">All rates</a></p>
           <a class="btn btn--primary btn--block" href="${enquiry(svc.key)}">Request a Quotation ${arrow}</a>
         </div>
+        ${serviceGuides(svc.key)}
         ${otherServices(svc.key)}
       </aside>
     </div>
@@ -490,6 +507,7 @@ function servicePage({ svc, title, description, intro, eyebrow, when, scope, pro
 const ARTICLES = [
   {
     file: 'guide-aql-garment-inspection.html', cat: 'Sampling &amp; AQL', related: svcBy('final-inspection'),
+    services: ['final-inspection', 'sample-picking', 'during-production'],
     title: 'Understanding AQL in Garment Inspection',
     desc: 'How acceptance sampling works in garment inspection: lot, sample size, sampling plan, acceptance criteria and defect classification.',
     intro: 'Acceptance sampling lets a buyer judge a production lot by inspecting an agreed sample instead of every piece. AQL is the part of that agreement which sets how many defects are acceptable in the sample.',
@@ -502,13 +520,50 @@ const ARTICLES = [
   },
   {
     file: 'guide-common-garment-defects.html', cat: 'Garments', related: svcBy('final-inspection'),
+    services: ['final-inspection', 'during-production', 'inline-inspection', 'defect-sorting'],
     title: 'Common Garment Defects and Quality Inspection',
-    desc: 'The garment defects most often recorded during inspection, from stitching and fabric faults to measurements, printing, labels and finishing.',
-    intro: 'Most garment defects fall into a small number of groups. Knowing them helps a buyer write clearer requirements and read an inspection report faster.',
+    desc: 'A buyer&rsquo;s guide to the garment and apparel defects most often found in third-party inspection: stitching, fabric, measurements, print, labels and finishing, and how each is classified.',
+    intro: 'Most defects found in a garment inspection fall into a few groups. Knowing them helps a buyer write clearer quality requirements, brief the factory before production and read an inspection report with confidence.',
     parts: [
-      ['Stitching and seams', ['Broken or skipped stitches', 'Open seams', 'Puckering', 'Uneven stitching']],
-      ['Fabric and appearance', ['Fabric holes and cuts', 'Oil and dirt stains', 'Shade variation', 'Twisting and shape distortion']],
-      ['Measurements, decoration and finishing', ['Incorrect measurements', 'Print and embroidery defects', 'Wrong or missing labels and accessories', 'Pressing and finishing faults']],
+      ['Stitching and seam defects', [
+        '<strong>Broken or skipped stitches:</strong> gaps in the stitch line that weaken the seam and can open in use or washing.',
+        '<strong>Open seams:</strong> a seam that has come apart or was never fully closed, usually classified as major.',
+        '<strong>Puckering:</strong> wavy, gathered fabric along a seam, often caused by thread tension or feeding problems.',
+        '<strong>Uneven stitching:</strong> irregular stitch length, or stitches per inch outside the specification.',
+        '<strong>Raw edges and loose threads:</strong> unfinished edges and untrimmed threads that spoil the appearance.',
+      ], 'Seams hold a garment together, so seam defects are among the most frequent findings in apparel inspection.'],
+      ['Fabric and appearance defects', [
+        '<strong>Holes, cuts and snags:</strong> damage to the fabric, usually classified as major because it affects use.',
+        '<strong>Stains and soiling:</strong> oil, dirt or marker marks picked up during cutting, sewing or packing.',
+        '<strong>Shade variation:</strong> colour differences between panels of one garment, between garments, or against the approved standard.',
+        '<strong>Twisting and shape distortion:</strong> side seams or legs that twist, common in knitwear and denim.',
+        '<strong>Fabric faults:</strong> slubs, yarn defects, barr&eacute; lines or uneven dyeing visible on the face of the garment.',
+      ], 'Fabric faults can come from weaving, knitting or dyeing, or from handling in the factory.'],
+      ['Measurements and fit', [
+        '<strong>Out-of-tolerance measurements:</strong> body length, chest, waist, inseam or sleeve outside the agreed tolerance.',
+        '<strong>Size mix-ups:</strong> the size label does not match the actual garment.',
+        '<strong>Asymmetry:</strong> left and right sides, pockets or sleeves that do not match.',
+      ], 'Measurements are checked against the buyer&rsquo;s size specification and the agreed tolerances.'],
+      ['Print, embroidery, trims and labels', [
+        '<strong>Print defects:</strong> misregistration, cracking, missing colour, smudging or wrong placement.',
+        '<strong>Embroidery defects:</strong> loose threads, puckering around the design, wrong colours or wrong position.',
+        '<strong>Trims and accessories:</strong> missing, damaged or wrong buttons, zips, snaps, drawcords or rivets.',
+        '<strong>Labels:</strong> wrong, missing or unreadable care, size, fibre content or brand labels.',
+      ]],
+      ['Finishing and packing', [
+        '<strong>Pressing faults:</strong> creases, shine marks or poor folding.',
+        '<strong>Packing errors:</strong> wrong polybag, missing hangtags, incorrect assortment or carton markings.',
+      ]],
+      ['How defects are classified', [
+        '<strong>Critical:</strong> a defect that may be unsafe or breach a mandatory requirement, such as a broken needle left in a garment.',
+        '<strong>Major:</strong> a defect likely to affect use, saleability or appearance, such as an open seam or a hole.',
+        '<strong>Minor:</strong> a small departure from the standard that is unlikely to affect use, such as a short loose thread.',
+      ], 'The same defect can be major for one buyer and minor for another, so the classification is agreed before inspection. See <a href="guide-aql-garment-inspection.html">Understanding AQL in Garment Inspection</a> for how classified defects are counted against the acceptance limits.'],
+    ],
+    faqs: [
+      ['When should garment defects be checked?', 'Defects are cheapest to fix while production is still running. <a href="inline-inspection.html">In-line Inspection</a> and <a href="during-production-inspection.html">During Production Inspection</a> find recurring defects early, and a <a href="final-inspection.html">Final Inspection</a> checks the finished, packed goods before shipment.'],
+      ['Who decides whether a defect is acceptable?', 'The buyer. An independent inspector records each finding and classifies it against the buyer&rsquo;s specification and the agreed defect classification.'],
+      ['What happens if too many defects are found?', 'The result is reported to the buyer, who decides the next step. Common options are rework by the factory, a <a href="100-percent-inspection-defect-sorting.html">100% Inspection and Defect Sorting</a>, or a re-inspection.'],
     ],
     close: 'Whether a defect is acceptable depends on the buyer&rsquo;s requirements. Each finding is evaluated against the agreed specification and defect classification.',
   },
@@ -530,47 +585,198 @@ const ARTICLES = [
   },
   {
     file: 'guide-production-monitoring.html', cat: 'Garments', related: svcBy('production-monitoring'),
+    services: ['production-monitoring', 'during-production', 'inline-inspection'],
     title: 'Production Monitoring in Garment Manufacturing',
-    desc: 'How scheduled production monitoring follows progress, workmanship, recurring defects, corrective actions and delivery during manufacturing.',
+    desc: 'How third-party production monitoring follows a garment order through manufacturing: progress, workmanship, recurring defects, corrective actions and delivery.',
     intro: 'Production Monitoring follows an order through agreed visits during manufacturing, so quality problems and delays are seen while there is still time to correct them.',
     parts: [
-      ['What is monitored', MONITORING],
-      ['Why it helps', ['Quality problems are identified early.', 'Corrective action can be taken while production is still running.', 'The risk of defects continuing through bulk production is reduced.']],
-      ['How it differs from a During Production Inspection', ['Production Monitoring covers the order over several visits.', 'A During Production Inspection is a single inspection of work in progress at one point in production.']],
+      ['What is monitored', MONITORING, 'Each visit follows the same agreed checklist, so progress and quality can be compared from one visit to the next.'],
+      ['How a monitoring programme works', [
+        '<strong>Agree the scope:</strong> the styles, quantities, factory, visit frequency and checklist are confirmed with the buyer.',
+        '<strong>First visit:</strong> materials, the production plan and the first pieces off the line are reviewed.',
+        '<strong>Follow-up visits:</strong> progress, workmanship, measurements and recurring defects are checked at each visit.',
+        '<strong>Corrective actions:</strong> problems are raised with the factory, and the next visit checks whether they were corrected.',
+        '<strong>Reporting:</strong> findings and photographs are shared with the buyer after each visit.',
+      ]],
+      ['Why buyers use it', [
+        'Quality problems are identified early, while there is still time to correct them.',
+        'Delays are seen in time to plan the shipment, instead of being discovered at the end.',
+        'Recurring defects are stopped before they run through bulk production.',
+        'The buyer has an independent view of the order on the factory floor, without travelling to the factory.',
+      ], 'For buyers sourcing garments and home textiles from Pakistan, the main value is visibility.'],
+      ['When it is most useful', [
+        'Large or long-running orders.',
+        'A new factory, a new product or a new fabric.',
+        'Orders with tight delivery dates.',
+        'Factories where quality problems have been seen on earlier orders.',
+      ]],
+      ['What the buyer receives', [
+        'A report after each visit, with findings and photographs.',
+        'Production progress compared with the agreed plan.',
+        'Open issues, and the corrective actions agreed with the factory.',
+        'Early warning of risks to quality or to the delivery date.',
+      ]],
+      ['Production Monitoring, During Production and In-line Inspection', [
+        '<strong>Production Monitoring:</strong> several agreed visits that follow the order until delivery.',
+        '<strong>During Production Inspection:</strong> a single inspection of work in progress at one point in production.',
+        '<strong>In-line Inspection:</strong> checks at each stage of the production line while it runs, so defects are traced to their source.',
+      ], 'These three services are often confused. The difference is how often, and where, production is checked.'],
+    ],
+    faqs: [
+      ['How often are monitoring visits made?', 'The frequency is agreed with the buyer. It depends on the order size, the production schedule and the level of risk.'],
+      ['Does Production Monitoring replace a Final Inspection?', 'No. Monitoring follows the production process, while a <a href="final-inspection.html">Final Inspection</a> checks the finished, packed goods against the agreed AQL before shipment.'],
+      ['How is Production Monitoring charged?', 'Production Monitoring is charged per man-day. See <a href="inspection-services.html#rates">all rates</a>.'],
     ],
     close: 'Production Monitoring complements, and does not replace, a Final Inspection of the finished goods.',
   },
   {
     file: 'guide-defect-sorting.html', cat: 'Garments', related: svcBy('defect-sorting'),
+    services: ['defect-sorting', 'final-inspection'],
     title: '100% Inspection and Defect Sorting',
-    desc: 'When a full piece-by-piece inspection is used, how defective pieces are segregated and counted, and what the sorting record contains.',
-    intro: 'A 100% inspection checks every piece within the agreed scope instead of a sample. It is often used to sort goods after defects have been found.',
+    desc: 'When a 100% inspection and defect sorting is used for garments and home textiles, how defective pieces are segregated and counted, and what the sorting record contains.',
+    intro: 'A 100% inspection checks every piece within the agreed scope instead of a sample. It is often used to sort goods after defects have been found, and it gives a count of good and defective pieces for the whole quantity.',
     parts: [
-      ['When it is used', ['A final inspection found defects above the agreed limit.', 'Goods must be sorted before shipment.', 'The buyer requires every piece to be checked.']],
-      ['How sorting works', ['The defect list and acceptance criteria are agreed first.', 'Every piece is inspected and defective pieces are separated and marked.', 'Acceptable and defective pieces are counted and recorded.']],
+      ['When it is used', [
+        'A final inspection found defects above the agreed limit, and the goods must be sorted before shipment.',
+        'A defect is known to affect part of the production, such as one shade lot or one print run.',
+        'Goods have been held or returned and must be checked before release.',
+        'The buyer requires every piece to be checked, for example on a high-value or sensitive order.',
+      ]],
+      ['How sorting works', [
+        '<strong>Agree the defect list:</strong> the defects to sort for and the acceptance criteria are confirmed with the buyer before work starts.',
+        '<strong>Prepare the area:</strong> a clean, well-lit inspection area, with separate places for good and defective pieces.',
+        '<strong>Inspect every piece:</strong> each piece within the agreed scope is checked against the defect list.',
+        '<strong>Segregate and mark:</strong> defective pieces are separated and marked so they cannot return to the good goods.',
+        '<strong>Count and record:</strong> good and defective pieces are counted by defect type, and by style, colour and size where agreed.',
+      ]],
+      ['What the sorting record contains', [
+        'Quantity inspected.',
+        'Quantity accepted and quantity rejected.',
+        'Defects found, by type.',
+        'Photographs of typical defects.',
+        'Notes on any rework by the factory, where observed.',
+      ]],
+      ['Preparing for a sorting job', [
+        'Approved samples or photographs of each defect to be sorted.',
+        'The full quantity available in one place, with access to the cartons.',
+        'Space, tables and lighting suitable for inspection.',
+        'Agreement on how rejected pieces are marked and stored.',
+      ], 'Good preparation makes sorting faster and the result more reliable.'],
+      ['Sorting versus sample inspection', [
+        'A sample inspection estimates the quality of a lot from an agreed sample.',
+        'A 100% inspection checks every piece within the agreed scope and gives actual counts.',
+        'Sorting takes more time and manpower, so it is usually chosen when a problem is already known.',
+      ]],
     ],
-    close: 'The time needed depends on the quantity, the defect list and the manpower agreed for the job.',
+    faqs: [
+      ['Who repairs the defective pieces?', 'Rework is the factory&rsquo;s responsibility. The inspection team separates, marks and counts defective pieces, and reworked pieces can be checked again if agreed.'],
+      ['How long does a 100% inspection take?', 'The time needed depends on the quantity, the defect list and the manpower agreed for the job.'],
+      ['Is a 100% inspection free from error?', 'Every piece is checked, but the result depends on the defect list, lighting, time and manpower agreed. Clear defect definitions give the most reliable sorting.'],
+    ],
+    close: 'A clear defect list, agreed before sorting starts, is the most important factor in a reliable result.',
   },
   {
     file: 'guide-home-textile-inspection.html', cat: 'Home Textiles', related: svcBy('final-inspection'),
+    services: ['final-inspection', 'during-production', 'defect-sorting'],
     title: 'Home Textile Quality Inspection',
-    desc: 'What is checked when home textiles such as towels, bathrobes, bedding, quilts and kitchen textiles are inspected.',
+    desc: 'What a third-party inspector checks on home textiles such as towels, bathrobes, bedding, quilts and kitchen textiles: appearance, GSM, size, stitching, shade, labels and packing.',
     intro: 'Home textiles are judged on appearance, size, weight and how they are finished and packed. Each product type has its own checklist.',
     parts: [
-      ['Products covered', HOME_PRODUCTS],
-      ['Main checks', ['Appearance', 'GSM and dimensions', 'Stitching', 'Shade', 'Print and embroidery', 'Shrinkage and absorbency where specified', 'Labels', 'Folding and packaging']],
+      ['Products covered', HOME_PRODUCTS, 'Pakistan is a major supplier of home textiles. Each product has its own checklist, built from the buyer&rsquo;s specification.'],
+      ['Appearance and workmanship', [
+        '<strong>Fabric and pile:</strong> holes, pulled loops, uneven pile on towels, slubs and weaving faults.',
+        '<strong>Stitching and hems:</strong> broken stitches, open or uneven hems, and loose threads.',
+        '<strong>Stains and soiling:</strong> oil, dirt or marks from production and handling.',
+        '<strong>Print and embroidery:</strong> placement, colour, registration and finish.',
+      ]],
+      ['Size, weight and shade', [
+        '<strong>Dimensions:</strong> length and width measured against the specification and tolerance.',
+        '<strong>GSM and weight:</strong> fabric weight checked against the specified GSM, which matters most for towels and bathrobes.',
+        '<strong>Shade:</strong> colour compared between pieces and against the approved standard.',
+        '<strong>Shrinkage and absorbency:</strong> checked where the buyer&rsquo;s requirements specify them.',
+      ]],
+      ['Product-specific checks', [
+        '<strong>Towels:</strong> pile, selvedge and hem finish, borders and absorbency where specified.',
+        '<strong>Bathrobes:</strong> size and fit, belt and loops, pockets and collar.',
+        '<strong>Bedding, duvet covers and pillowcases:</strong> closures, seams and size.',
+        '<strong>Quilts:</strong> filling distribution, quilting stitches and corners.',
+        '<strong>Kitchen textiles:</strong> hems, hanging loops and print.',
+      ]],
+      ['Labels and packing', [
+        'Care, size, fibre content and brand labels.',
+        'Folding, inserts and presentation.',
+        'Polybags, cartons, carton markings and assortment.',
+      ]],
+      ['How a home textile inspection is carried out', [
+        '<strong>Before the visit:</strong> the specification, approved samples, packing instructions and sampling plan are confirmed.',
+        '<strong>Quantity and packing:</strong> the quantity ready, carton count, carton markings and assortment are checked.',
+        '<strong>Sample selection:</strong> cartons and pieces are drawn at random, following the agreed sampling plan.',
+        '<strong>Product checks:</strong> appearance, workmanship, dimensions, weight and shade are checked piece by piece.',
+        '<strong>Report:</strong> findings, defect counts and photographs are recorded and shared with the buyer.',
+      ]],
+      ['Common reasons for failure', [
+        'Towels or bathrobes below the specified GSM.',
+        'Sizes outside tolerance, often after washing or finishing.',
+        'Shade differences between dye lots.',
+        'Open hems, loose threads and broken stitches.',
+        'Wrong labels, inserts or carton markings.',
+      ], 'Many failures come from a small number of causes, and most can be caught earlier with a check during production.'],
+    ],
+    faqs: [
+      ['Which inspection services cover home textiles?', 'Home textiles are inspected within the inspection services: most often a <a href="final-inspection.html">Final Inspection</a> before shipment, a <a href="during-production-inspection.html">During Production Inspection</a> for early checks, and <a href="100-percent-inspection-defect-sorting.html">100% Inspection and Defect Sorting</a> when defects must be sorted.'],
+      ['Are home textiles a separate paid service?', 'No. Home textiles are covered within the inspection services, at the same rates.'],
+      ['Can the checklist follow our own specification?', 'Yes. The checklist is built from the buyer&rsquo;s specification, approved samples and packing instructions.'],
     ],
     close: 'Home textiles are inspected within the seven inspection services, using a product-specific checklist built from the buyer&rsquo;s specification.',
   },
   {
     file: 'guide-socks-hosiery-inspection.html', cat: 'Garments', related: svcBy('final-inspection'),
+    services: ['final-inspection', 'inline-inspection'],
     title: 'Socks and Hosiery Quality Inspection',
-    desc: 'Common socks and hosiery defects and the checks made on knitting, size, toe and heel construction, elasticity, pairing and packaging.',
-    intro: 'Socks and hosiery have their own defect types, mostly linked to knitting, sizing and pairing.',
+    desc: 'Common socks and hosiery defects and what a third-party inspection checks: knitting, size, toe closure, heel, elasticity, pairing, labels and packaging.',
+    intro: 'Socks and hosiery have their own defect types, mostly linked to knitting, sizing and pairing. A sock that looks good lying flat can still fail on size, stretch or pairing, so it needs its own checklist.',
     parts: [
-      ['Knitting and construction', ['Holes', 'Dropped stitches and knitting defects', 'Uneven or distorted rib', 'Toe closure', 'Heel and toe construction']],
-      ['Size, fit and appearance', ['Size and length', 'Elasticity and recovery', 'Shade', 'Pair matching']],
-      ['Presentation', ['Labels', 'Packaging']],
+      ['Knitting and construction', [
+        '<strong>Holes and dropped stitches:</strong> knitting faults that open further in wear, usually classified as major.',
+        '<strong>Uneven or distorted rib:</strong> a cuff or rib that is twisted, loose or irregular.',
+        '<strong>Toe closure:</strong> a bulky, open or uneven toe seam that affects comfort and appearance.',
+        '<strong>Heel and toe construction:</strong> a heel pocket in the wrong position or of the wrong size.',
+        '<strong>Yarn faults:</strong> thick or thin places, wrong yarn, or plating showing through.',
+      ]],
+      ['Size, fit and stretch', [
+        '<strong>Size and length:</strong> foot length, leg length and width measured against the size chart.',
+        '<strong>Elasticity and recovery:</strong> the cuff and leg stretch and return to shape as specified.',
+        '<strong>Size marking:</strong> the size on the label or pack matches the actual sock.',
+      ]],
+      ['Appearance and pairing', [
+        '<strong>Shade:</strong> both socks of a pair, and all pairs in a pack, match in colour.',
+        '<strong>Pair matching:</strong> both socks are the same length, pattern and size.',
+        '<strong>Pattern and logo:</strong> knitted designs, logos and grips are complete and correctly placed.',
+        '<strong>Stains and loose threads:</strong> marks and untrimmed threads.',
+      ]],
+      ['Labels and packaging', [
+        'Labels, header cards and hangers are correct and secure.',
+        'Pack counts and assortments match the order.',
+        'Polybags, inner boxes and carton markings follow the packing instructions.',
+      ]],
+      ['How a socks inspection is carried out', [
+        '<strong>Before the visit:</strong> the size chart, approved samples, packing instructions and sampling plan are confirmed.',
+        '<strong>Quantity and packing:</strong> the quantity ready, carton count, pack counts and assortment are checked.',
+        '<strong>Sample selection:</strong> cartons and packs are drawn at random, following the agreed sampling plan.',
+        '<strong>Product checks:</strong> each sock is checked for knitting, toe closure, size, stretch, shade and pairing.',
+        '<strong>Report:</strong> findings, defect counts and photographs are recorded and shared with the buyer.',
+      ]],
+      ['Common reasons for failure', [
+        'Holes and dropped stitches from knitting.',
+        'Open or bulky toe closures.',
+        'Foot length outside the size chart.',
+        'Mismatched pairs, or mixed shades in one pack.',
+        'Wrong header cards, labels or pack counts.',
+      ], 'Most of these can be caught on the knitting and toe-closing machines, before the socks are packed.'],
+    ],
+    faqs: [
+      ['When should socks be inspected?', 'A <a href="final-inspection.html">Final Inspection</a> checks packed goods before shipment. For new styles or large orders, <a href="inline-inspection.html">In-line Inspection</a> catches knitting and toe-closing problems while the machines are running.'],
+      ['Are socks inspected using AQL?', 'Usually, yes. A sample is drawn from the lot and defects are counted against the agreed limits. See <a href="guide-aql-garment-inspection.html">Understanding AQL in Garment Inspection</a>.'],
     ],
     close: 'Findings are evaluated against the buyer&rsquo;s specification and the agreed defect classification.',
   },
@@ -1184,11 +1390,19 @@ for (const a of ARTICLES) {
     description: a.desc,
     jsonld: {
       '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: strip(a.title),
-      description: strip(a.desc),
-      author: { '@type': 'Organization', name: SITE },
-      publisher: { '@type': 'Organization', name: SITE },
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: strip(a.title),
+          description: strip(a.desc),
+          author: { '@type': 'Organization', name: SITE },
+          publisher: { '@type': 'Organization', name: SITE },
+        },
+        ...(a.faqs ? [{
+          '@type': 'FAQPage',
+          mainEntity: a.faqs.map(([q, ans]) => ({ '@type': 'Question', name: strip(q), acceptedAnswer: { '@type': 'Answer', text: strip(ans) } })),
+        }] : []),
+      ],
     },
     body: `${pageHero({
       trail: [['Knowledge Centre', 'knowledge-centre.html'], [a.title]],
@@ -1199,7 +1413,10 @@ for (const a of ARTICLES) {
   <section class="section">
     <div class="container detail">
       <article class="detail-main">
-        ${a.parts.map(([h, items]) => block(h, list(items, 'checks'))).join('\n        ')}
+        ${a.parts.map(([h, items, lead]) => block(h, list(items, 'checks'), lead)).join('\n        ')}
+        ${a.faqs ? block('Frequently asked questions', `<div class="faq">
+            ${a.faqs.map(([q, ans]) => `<details><summary>${q}${icon('chevron')}</summary><div class="answer"><p>${ans}</p></div></details>`).join('\n            ')}
+          </div>`) : ''}
         <section class="reveal">
           ${note('Keep in mind', a.close, 'bulb')}
         </section>
@@ -1402,10 +1619,27 @@ page({
   })}`,
 });
 
+// Served by the server for any address that does not exist (ErrorDocument 404 on cPanel,
+// 404.html by convention on Vercel). It can appear under any path, so it uses <base href="/">.
+page({
+  file: '404.html',
+  noindex: true,
+  title: 'Page Not Found | MK Textile Service',
+  description: 'The page you were looking for could not be found.',
+  body: `${pageHero({
+    trail: [['Page not found']],
+    eyebrow: 'Error 404',
+    h1: 'Page not found',
+    lead: 'The page you were looking for does not exist or may have moved. Use the links below to find inspection services, guides or our contact details.',
+    iconName: 'search',
+    buttons: `<a class="btn btn--primary" href="index.html">Back to Home ${arrow}</a><a class="btn btn--outline" href="inspection-services.html">Inspection Services</a><a class="btn btn--outline" href="knowledge-centre.html">Knowledge Centre</a><a class="btn btn--outline" href="contact.html">Contact Us</a>`,
+  })}`,
+});
+
 /* ---------- robots, sitemap ---------- */
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
 const urls = built.map((f) => `  <url><loc>${SITE_URL}/${f === 'index.html' ? '' : f.replace(/\.html$/, '')}</loc></url>`).join('\n');
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 
-console.log(`Built ${built.length} indexed pages + 4 noindex pages (legal, thank-you, client login).`);
+console.log(`Built ${built.length} indexed pages + 5 noindex pages (legal, thank-you, client login, 404).`);
