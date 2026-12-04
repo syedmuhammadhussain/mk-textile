@@ -3,12 +3,13 @@
   'use strict';
 
   /* Business details. The enquiry form posts to its own action attribute
-     (FormSubmit, set once in build.mjs). */
+     (send.php on our hosting); data-fallback is FormSubmit, used only when
+     send.php cannot be reached. Both are set in build.mjs. */
   var CONFIG = {
     whatsapp: '923202308768',
     whatsappDisplay: '+92 320 2308768',
     email: 'info@mktextileservice.com',
-    maxFile: 10 * 1024 * 1024, // FormSubmit takes up to 10 MB of attachments in total
+    maxFile: 10 * 1024 * 1024, // attachments, 10 MB in total (send.php checks the same)
     maxFiles: 5,
     whatsappMessage: 'Hello MK Textile Service, I would like to enquire about your inspection services.'
   };
@@ -362,9 +363,8 @@
 
   var params = new URLSearchParams(window.location.search);
 
-  /* Common enquiry form, delivered by FormSubmit: in the background when there
-     is no file, or as a normal form post (needed for attachments) that returns
-     to the thank-you page. Each enquiry gets a reference (MK-YYMMDD-XXXX) that
+  /* Common enquiry form, sent in the background to send.php (files included);
+     FormSubmit is the backup when send.php cannot be reached. Each enquiry gets a reference (MK-YYMMDD-XXXX) that
      goes into the email to MK, the acknowledgement to the customer and the
      confirmation on screen. A repeat of the same enquiry within 10 minutes is
      stopped so a double click or a refresh cannot send it twice. */
@@ -461,7 +461,7 @@
 
     /* Attachments: upload files OR share a link, one at a time (two tabs).
        Files: drag and drop or browse, up to 5, each removable, 10 MB in total
-       (FormSubmit's limit). The picker only collects files; on sending, each
+       (send.php's limit). The picker only collects files; on sending, each
        file travels in its own field. Browsers without DataTransfer keep the
        plain multiple-file input. */
     var up = $('[data-uploader]', form);
@@ -667,6 +667,7 @@
     var sending = false;
     // Submit button shows a spinner and "Sending..." until the request is finished.
     var btnLabel = btn.innerHTML;
+    var action = form.getAttribute('action');
     var busy = function (on) {
       btn.disabled = on;
       btn.classList.toggle('is-loading', on);
@@ -677,6 +678,7 @@
     window.addEventListener('pageshow', function () {
       sending = false;
       busy(false);
+      form.setAttribute('action', action);
       $$('[data-sent-file]', form).forEach(function (el) { el.parentNode.removeChild(el); });
       $$('input:disabled, select:disabled, textarea:disabled', form).forEach(function (el) { el.disabled = false; });
     });
@@ -707,74 +709,120 @@
         track('generate_lead', { form: 'enquiry', service: service.value.slice(0, 100), method: method, confirmed: confirmed, transport_type: 'beacon' });
       };
 
-      // Files can only travel with a normal form post: one field per file.
-      if (files.length && canMove) {
-        files.forEach(function (f, i) {
-          var dt = new DataTransfer();
-          dt.items.add(f);
-          var input = doc.createElement('input');
-          input.type = 'file';
-          input.name = 'Attachment ' + (i + 1);
-          input.hidden = true;
-          input.setAttribute('data-sent-file', '');
-          input.files = dt.files;
-          form.appendChild(input);
-        });
-      }
-      if (files.length) {
-        say('info', files.length > 1 ? 'Sending your enquiry and ' + files.length + ' files...' : 'Sending your enquiry and file...');
-        done();
-        lead('form_with_files', 'pending');
-        // Leave empty optional fields out of the email.
-        $$('input, select, textarea', form).forEach(function (el) {
-          if (el.name && el.type !== 'file' && el.name !== '_honey' && el.value === '') el.disabled = true;
-        });
-        form.submit();
-        return;
-      }
-
-      var payload = {};
-      new FormData(form).forEach(function (v, k) {
-        if (k === 'attachment' || k === '_honey' || k === '_next' || v === '') return;
-        payload[k] = v;
-      });
-      say('info', 'Sending your enquiry...');
-      // FormSubmit can take a long time to answer, and often delivers the email even when
-      // the answer never arrives or comes back broken. So only a clear refusal counts as
-      // "not sent"; a timeout, network error or server error is treated as "not confirmed".
-      var slow = setTimeout(function () {
-        say('info', 'Still sending your enquiry. This can take up to a minute; please keep this page open.');
-      }, 6000);
-      var ctrl = window.AbortController ? new AbortController() : null;
-      var limit = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
+      var method = files.length ? 'form_with_files' : 'form';
       var refused = function (msg) { var e = new Error(msg); e.refused = true; return e; };
-      fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          if (res.ok && String(data.success) === 'true') return;
-          if (res.status >= 400 && res.status < 500) throw refused(data.message || 'HTTP ' + res.status);
-          if (res.ok && String(data.success) === 'false') throw refused(data.message || 'Refused');
-          throw new Error('Unconfirmed: HTTP ' + res.status);
+      var unreachable = function () { var e = new Error('send.php unreachable'); e.fallback = true; return e; };
+      var slow, limit;
+      var finish = function () { clearTimeout(slow); clearTimeout(limit); sending = false; busy(false); };
+
+      // Fields as FormData: empty optional fields stay out of the email, each file travels in its own field.
+      var data = new FormData();
+      new FormData(form).forEach(function (v, k) {
+        if (k === 'attachment' || k === '_honey' || k === '_next' || k === '_autoresponse' || k === '_template' || k === '_captcha' || v === '') return;
+        data.append(k, v);
+      });
+      files.forEach(function (f, i) { data.append('Attachment ' + (i + 1), f, f.name); });
+
+      // 1. send.php on our own hosting: answers in a second or two (plus upload time for files).
+      var viaServer = function () {
+        say('info', files.length ? (files.length > 1 ? 'Sending your enquiry and ' + files.length + ' files...' : 'Sending your enquiry and file...') : 'Sending your enquiry...');
+        slow = setTimeout(function () {
+          say('info', files.length ? 'Still uploading your files. Please keep this page open.' : 'Still sending your enquiry. Please keep this page open.');
+        }, 8000);
+        var ctrl = window.AbortController ? new AbortController() : null;
+        limit = setTimeout(function () { if (ctrl) ctrl.abort(); }, files.length ? 120000 : 30000);
+        return fetch(action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: data,
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (out) {
+            // Anything that is not send.php's own answer (hosting error page, bot check,
+            // file missing) means the email was not sent: use the backup service.
+            if (!out || out.mk !== 1) throw unreachable();
+            if (out.success === true) return;
+            if (out.refused) throw refused(out.message || 'Refused');
+            if (out.sent === false) throw unreachable();
+            throw new Error('Unconfirmed: HTTP ' + res.status);
+          });
         });
+      };
+
+      // 2. Backup: FormSubmit (slow). Files need a normal form post there, which leaves the page.
+      var viaBackup = function () {
+        clearTimeout(slow); clearTimeout(limit);
+        var backup = form.getAttribute('data-fallback');
+        if (files.length) {
+          if (canMove) {
+            files.forEach(function (f, i) {
+              var dt = new DataTransfer();
+              dt.items.add(f);
+              var input = doc.createElement('input');
+              input.type = 'file';
+              input.name = 'Attachment ' + (i + 1);
+              input.hidden = true;
+              input.setAttribute('data-sent-file', '');
+              input.files = dt.files;
+              form.appendChild(input);
+            });
+          }
+          done();
+          lead(method, 'pending');
+          $$('input, select, textarea', form).forEach(function (el) {
+            if (el.name && el.type !== 'file' && el.name !== '_honey' && el.value === '') el.disabled = true;
+          });
+          form.setAttribute('action', backup);
+          form.submit();
+          return new Promise(function () {}); // the page is leaving
+        }
+        var payload = {};
+        new FormData(form).forEach(function (v, k) {
+          if (k === 'attachment' || k === '_honey' || k === '_next' || v === '') return;
+          payload[k] = v;
+        });
+        slow = setTimeout(function () {
+          say('info', 'Still sending your enquiry. This can take up to a minute; please keep this page open.');
+        }, 6000);
+        var ctrl = window.AbortController ? new AbortController() : null;
+        limit = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
+        return fetch(backup.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (out) {
+            if (res.ok && String(out.success) === 'true') return;
+            if (res.status >= 400 && res.status < 500) throw refused(out.message || 'HTTP ' + res.status);
+            if (res.ok && String(out.success) === 'false') throw refused(out.message || 'Refused');
+            throw new Error('Unconfirmed: HTTP ' + res.status);
+          });
+        });
+      };
+
+      // Only a clear refusal counts as "not sent"; a timeout or dropped connection after the
+      // request left is "not confirmed", because the email has most likely arrived.
+      viaServer().catch(function (err) {
+        if (err && err.fallback) return viaBackup();
+        throw err;
       }).then(function () {
         done();
-        lead('form', 'yes');
+        lead(method, 'yes');
         form.reset();
         setMode('file');
+        clearFiles();
+        multis.forEach(function (m) { m.sync(); });
         say('success', 'Thank you. Your enquiry has been sent. Your reference is ' + ref + '. An acknowledgement has been sent to your email address, and we will reply with a quotation. This is not a booking confirmation.');
       }).catch(function (err) {
         if (err && err.refused) {
-          say('error', 'Sorry, your enquiry could not be sent. Please try again, or email us at ' + CONFIG.email + '.');
+          say('error', (err.message && err.message.length > 20 ? err.message + ' ' : 'Sorry, your enquiry could not be sent. ') + 'If the problem continues, email us at ' + CONFIG.email + '.');
           return;
         }
         done(); // it may well have arrived: block an identical resend for 10 minutes
-        lead('form', 'unconfirmed');
+        lead(method, 'unconfirmed');
         say('info', 'We could not confirm that your enquiry (reference ' + ref + ') was delivered, but it has most likely reached us. Please check your inbox for our acknowledgement email before sending it again. If nothing arrives within 10 minutes, email us at ' + CONFIG.email + ' or message us on WhatsApp at ' + CONFIG.whatsappDisplay + '.');
-      }).then(function () { clearTimeout(slow); clearTimeout(limit); sending = false; busy(false); });
+      }).then(finish);
     });
   }
 

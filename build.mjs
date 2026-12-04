@@ -25,9 +25,9 @@ const SITE = 'MK Textile Service';
 const EMAIL = 'info@mktextileservice.com';
 const PHONE = '+923202308768'; // WhatsApp
 const PHONE_DISPLAY = '+92 320 2308768';
-// Enquiry form delivery: FormSubmit emails each submission (with any attached
-// file) to this address. The first submission sends a one-time activation
-// email to the inbox; enquiries arrive once that link has been clicked.
+// Enquiry form delivery: send.php on our own hosting emails each submission (with any
+// attached files) to EMAIL and sends the customer an acknowledgement. FormSubmit stays
+// as a backup only, used when send.php cannot be reached (main.js).
 const FORM_ACTION = `https://formsubmit.co/${EMAIL}`;
 const WA_URL = `https://wa.me/${PHONE.replace(/\D/g, '')}`;
 const LINKEDIN_URL = 'https://www.linkedin.com/company/mk-textile-service/';
@@ -1502,7 +1502,7 @@ page({
       <div class="form-card reveal" id="enquiry">
         <h2>Enquiry form</h2>
         <p>Fields marked <span class="req">*</span> are required.</p>
-        <form id="enquiry-form" action="${FORM_ACTION}" method="POST" enctype="multipart/form-data" novalidate>
+        <form id="enquiry-form" action="send.php" data-fallback="${FORM_ACTION}" method="POST" enctype="multipart/form-data" novalidate>
           <input type="hidden" name="_subject" value="Website enquiry">
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_captcha" value="false">
@@ -1590,7 +1590,7 @@ const legalPage = (file, h1, lead, parts) => page({
 legalPage('privacy-policy.html', 'Privacy Policy', 'How MK Textile Service handles the information you send through this website.', [
   ['Information we collect', `<p>When you send an enquiry, we receive the details you enter in the form: your name, company name, email address, country, the service required, the factory or inspection city, and any product type, style or order reference, quantity, preferred date, expected duration, instructions, files and file links you provide.</p>`],
   ['How we use it', `<p>We use these details only to review your requirements, respond to your enquiry, send an acknowledgement with your enquiry reference and prepare a quotation. We do not ask for information we do not need for these purposes.</p>`],
-  ['Who receives it', `<p>Enquiry details are received by MK Textile Service. Service providers that support the website, such as hosting and email, may process the data on our behalf. Enquiries and attached files are delivered to our inbox by email through the form service FormSubmit, which also sends the acknowledgement to the email address you enter. This website loads its typeface from Google Fonts.</p>`],
+  ['Who receives it', `<p>Enquiry details are received by MK Textile Service. Service providers that support the website, such as hosting and email, may process the data on our behalf. Enquiries and attached files are delivered to our inbox by email from our own website hosting, which also sends the acknowledgement to the email address you enter. If our hosting cannot be reached, the form uses the form service FormSubmit as a backup. This website loads its typeface from Google Fonts.</p>`],
   ['Cookies and analytics', `<p>This website does not currently use analytics or marketing cookies. If you choose a language other than English, the page is translated by Google Translate and a cookie remembers your choice. If optional cookies are introduced, a cookie preference banner will be shown first so that you can accept or reject them.</p>`],
   ['Retention and your requests', `<p>Enquiry records are kept only as long as needed to handle your enquiry and any resulting business relationship. You may ask us to correct or delete your details, where applicable.</p>`],
   ['Contact', `<p>For privacy questions or requests, email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`],
