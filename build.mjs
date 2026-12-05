@@ -89,13 +89,13 @@ const emblemWideFoot = `<img class="brand-wide brand-mark--on-dark" src="assets/
 // agreed standard rates (USD). Names here are used everywhere: pages, menus,
 // footer, enquiry form and structured data.
 const SERVICES = [
-  { key: 'sample-picking', file: 'sample-picking.html', icon: 'box', name: 'Sample Picking', short: 'Random selection of samples from production or available stock.', rate: 100, fixed: true },
-  { key: 'production-monitoring', file: 'production-monitoring.html', icon: 'activity', name: 'Production Monitoring', short: 'Agreed visits following progress, quality and corrective actions.', rate: 200 },
-  { key: 'final-inspection', file: 'final-inspection.html', icon: 'clipboard', name: 'Final Inspection', short: 'Completed goods checked against the agreed AQL before shipment.', rate: 200 },
-  { key: 'during-production', file: 'during-production-inspection.html', icon: 'scissors', name: 'During Production Inspection', short: 'Work in progress checked to catch recurring defects early.', rate: 200 },
-  { key: 'inline-inspection', file: 'inline-inspection.html', icon: 'layers', name: 'In-line Inspection', short: 'Checks on the production line, stage by stage, with defects corrected at source.', rate: 200 },
-  { key: 'defect-sorting', file: '100-percent-inspection-defect-sorting.html', icon: 'listChecks', name: '100% Inspection &amp; Defect Sorting', short: 'Every piece inspected, defects segregated, sorted and counted.', rate: 200 },
-  { key: 'container', file: 'container-loading-unloading-inspection.html', icon: 'truck', name: 'Container Loading &amp; Unloading Inspection', short: 'Container, cartons, quantities and handling at loading and unloading.', rate: 200 },
+  { key: 'sample-picking', file: 'sample-picking.html', icon: 'box', name: 'Sample Picking', short: 'Random selection of samples from production or available stock.', rate: 95, fixed: true },
+  { key: 'production-monitoring', file: 'production-monitoring.html', icon: 'activity', name: 'Production Monitoring', short: 'Agreed visits following progress, quality and corrective actions.', rate: 195 },
+  { key: 'final-inspection', file: 'final-inspection.html', icon: 'clipboard', name: 'Final Inspection', short: 'Completed goods checked against the agreed AQL before shipment.', rate: 195 },
+  { key: 'during-production', file: 'during-production-inspection.html', icon: 'scissors', name: 'During Production Inspection', short: 'Work in progress checked to catch recurring defects early.', rate: 195 },
+  { key: 'inline-inspection', file: 'inline-inspection.html', icon: 'layers', name: 'In-line Inspection', short: 'Checks on the production line, stage by stage, with defects corrected at source.', rate: 195 },
+  { key: 'defect-sorting', file: '100-percent-inspection-defect-sorting.html', icon: 'listChecks', name: '100% Inspection &amp; Defect Sorting', short: 'Every piece inspected, defects segregated, sorted and counted.', rate: 195 },
+  { key: 'container', file: 'container-loading-unloading-inspection.html', icon: 'truck', name: 'Container Loading &amp; Unloading Inspection', short: 'Container, cartons, quantities and handling at loading and unloading.', rate: 195 },
 ];
 const FACTORY = { key: 'factory-assessment', file: 'factory-assessment.html', icon: 'factory', name: 'Factory Assessment', short: 'Independent review of capability, quality controls and readiness.', rate: 300 };
 const ALL = [...SERVICES, FACTORY];
@@ -1081,7 +1081,7 @@ const svcTitle = (s, extra) => `${s.name} in Pakistan${extra ? ' | ' + extra : '
 servicePage({
   svc: svcBy('sample-picking'),
   title: svcTitle(svcBy('sample-picking'), 'Random Sample Selection'),
-  description: 'Independent sample picking in Pakistan: random selection of samples from factory production or available stock, with identification, quantity, selection procedure and photographs. US$100 fixed fee.',
+  description: 'Independent sample picking in Pakistan: random selection of samples from factory production or available stock, with identification, quantity, selection procedure and photographs. US$95 fixed fee.',
   eyebrow: 'Inspection Services',
   intro: 'Random selection of samples from factory production or available stock, identified, counted and recorded so that the samples represent the goods.',
   when: ['Samples are needed for laboratory testing.', 'Approval or reference samples must be drawn from bulk production.', 'Shipment samples must be selected independently of the factory.', 'Samples are required from available stock.'],
@@ -1095,7 +1095,7 @@ servicePage({
 servicePage({
   svc: svcBy('production-monitoring'),
   title: svcTitle(svcBy('production-monitoring'), 'Garment and Home Textile Production'),
-  description: 'Production monitoring in Pakistan through agreed factory visits: production progress, workmanship, quality performance, recurring defects, corrective actions and delivery progress. US$200 per man-day.',
+  description: 'Production monitoring in Pakistan through agreed factory visits: production progress, workmanship, quality performance, recurring defects, corrective actions and delivery progress. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'Agreed visits during manufacturing that follow production progress, workmanship, quality performance, recurring defects, corrective actions and delivery progress.',
   when: ['Large or long-running orders.', 'A new factory or a new product.', 'Delivery dates are critical.', 'Quality problems have been seen on earlier orders.'],
@@ -1112,7 +1112,7 @@ servicePage({
 servicePage({
   svc: svcBy('final-inspection'),
   title: svcTitle(svcBy('final-inspection'), 'AQL Inspection Before Shipment'),
-  description: 'Final inspection in Pakistan of completed goods: workmanship, measurements, appearance, labelling, quantity, packing and agreed AQL requirements, with defect classification and photographs. US$200 per man-day.',
+  description: 'Final inspection in Pakistan of completed goods: workmanship, measurements, appearance, labelling, quantity, packing and agreed AQL requirements, with defect classification and photographs. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'Inspection of completed goods against the agreed specifications and AQL requirements, covering workmanship, measurements, appearance, labelling, quantity and packing.',
   when: ['Production is complete and the goods are packed or mostly packed.', 'Before goods are released for shipment.', 'The buyer requires an independent result against the agreed AQL.'],
@@ -1126,7 +1126,7 @@ servicePage({
 servicePage({
   svc: svcBy('during-production'),
   title: svcTitle(svcBy('during-production'), 'Work in Progress Inspection'),
-  description: 'During production inspection in Pakistan: work in progress, workmanship, measurements, construction and appearance, with early identification of recurring defects. US$200 per man-day.',
+  description: 'During production inspection in Pakistan: work in progress, workmanship, measurements, construction and appearance, with early identification of recurring defects. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'A single inspection of work in progress, carried out once bulk production is under way, to check workmanship, measurements, construction and appearance and to find recurring defects early.',
   when: ['Bulk production has started and part of the order is complete.', 'Quality must be confirmed before production finishes.', 'There is a risk of recurring defects.'],
@@ -1143,7 +1143,7 @@ servicePage({
 servicePage({
   svc: svcBy('inline-inspection'),
   title: svcTitle(svcBy('inline-inspection'), 'Production Line Inspection'),
-  description: 'In-line inspection in Pakistan: cutting, stitching, finishing and packing checked on the production line, with defects traced to their source and corrected while production runs. US$200 per man-day.',
+  description: 'In-line inspection in Pakistan: cutting, stitching, finishing and packing checked on the production line, with defects traced to their source and corrected while production runs. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'The production line is checked stage by stage while it runs: cutting, stitching, finishing and packing. Defects are traced to the operation that causes them and corrected on the line, before they spread through the order.',
   when: ['A new style, factory or production line is starting.', 'Earlier orders showed workmanship or measurement problems.', 'Defects must be stopped at source rather than sorted out later.'],
@@ -1160,7 +1160,7 @@ servicePage({
 servicePage({
   svc: svcBy('defect-sorting'),
   title: svcTitle(svcBy('defect-sorting'), 'Full Piece Inspection'),
-  description: '100% inspection and defect sorting in Pakistan: full-piece inspection within the agreed scope, defect identification, segregation, sorting, counting and recording of acceptable and defective pieces. US$200 per man-day.',
+  description: '100% inspection and defect sorting in Pakistan: full-piece inspection within the agreed scope, defect identification, segregation, sorting, counting and recording of acceptable and defective pieces. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'Full piece-by-piece inspection within the agreed scope, identifying defects, segregating and sorting the goods, and counting and recording acceptable and defective pieces.',
   when: ['A final inspection found defects above the agreed limit.', 'Goods must be sorted before shipment.', 'The buyer requires every piece to be checked.'],
@@ -1177,7 +1177,7 @@ servicePage({
 servicePage({
   svc: svcBy('container'),
   title: svcTitle(svcBy('container')),
-  description: 'Container loading and unloading inspection in Pakistan as one service: container condition, cleanliness, carton condition, quantity, loading sequence, handling, stacking, unloading condition, discrepancies and photographs. US$200 per man-day.',
+  description: 'Container loading and unloading inspection in Pakistan as one service: container condition, cleanliness, carton condition, quantity, loading sequence, handling, stacking, unloading condition, discrepancies and photographs. US$195 per man-day.',
   eyebrow: 'Inspection Services',
   intro: 'One service covering the container and cartons at loading and at unloading, recording the condition of the container, the goods and how they were handled.',
   when: ['Goods are being loaded for export.', 'A shipment is being unloaded and its condition must be recorded.', 'Quantities and carton condition need an independent record.'],
@@ -1337,7 +1337,7 @@ page({
 const FAQS = [
   ['Which products do you inspect?', `Garments (${GARMENT_PRODUCTS.join(', ').toLowerCase()}) and home textiles (${HOME_PRODUCTS.join(', ').toLowerCase()}). These are covered within the inspection services. We also inspect containers and cartons at loading and unloading.`],
   ['Which inspection services do you offer?', `${SERVICES.map((s) => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Factory Assessment is offered as a separate service.`],
-  ['How much does an inspection cost?', `Sample Picking is US$100 as a fixed fee. Production Monitoring, Final Inspection, During Production Inspection, In-line Inspection, 100% Inspection &amp; Defect Sorting and Container Loading &amp; Unloading Inspection are US$200 per man-day. Factory Assessment is US$300 per man-day. ${RATE_NOTE}`],
+  ['How much does an inspection cost?', `Sample Picking is US$95 as a fixed fee. Production Monitoring, Final Inspection, During Production Inspection, In-line Inspection, 100% Inspection &amp; Defect Sorting and Container Loading &amp; Unloading Inspection are US$195 per man-day. Factory Assessment is US$300 per man-day. ${RATE_NOTE}`],
   ['How are the sampling plan and acceptance criteria decided?', 'The scope, sampling plan and acceptance criteria are agreed with the client for each inspection. There is no single universal setting applied to every order.'],
   ['Is my inspection booked when I send an enquiry?', 'No. Every enquiry is reviewed first and a quotation is sent. The inspection is booked only after you confirm the quotation.'],
   ['Is a factory assessment a certification?', 'No. It is an independent assessment against a scope agreed with the client. No formal certificate is issued.'],
